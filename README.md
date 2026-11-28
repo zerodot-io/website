@@ -1,6 +1,6 @@
 # zerodot website
 
-The website for [zerodot](https://github.com/zerodot-io/zerodot), at zerodot.io. It is a TanStack Start app, built with Rsbuild and Tailwind CSS.
+The website for [zerodot](https://github.com/zerodot-io/zerodot), at [zerodot.io](https://zerodot.io). It is a TanStack Start app, built with Rsbuild and Tailwind CSS.
 
 ## Pages
 
@@ -24,8 +24,17 @@ The dev server runs on <http://localhost:3000>.
 
 ```bash
 bun run build
-bun run start
 ```
+
+The build prerenders all pages to static HTML in `dist/client`. It crawls the links from `/`, so a new page must have a link from a page that is already in the build. The build also writes `sitemap.xml`.
+
+## Deploy
+
+GitHub Pages serves the site at <https://zerodot.io>. Each push to `main` runs `.github/workflows/pages.yml`, which builds the site and deploys `dist/client`.
+
+- `public/CNAME` holds the domain. Do not remove it.
+- The DNS for zerodot.io is in Cloudflare. The A, AAAA and `www` records point to GitHub Pages. They are DNS only (not proxied), so GitHub can make the HTTPS certificate.
+- The site is static. Server functions and server routes do not work on GitHub Pages.
 
 ## Check
 

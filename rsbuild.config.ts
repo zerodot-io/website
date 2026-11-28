@@ -7,5 +7,18 @@ export default defineConfig({
   server: {
     port: 3000,
   },
-  plugins: [pluginReact(), pluginTailwindcss(), tanstackStart()],
+  plugins: [
+    pluginReact(),
+    pluginTailwindcss(),
+    tanstackStart({
+      prerender: {
+        enabled: true,
+        crawlLinks: true,
+      },
+      sitemap: {
+        enabled: true,
+        host: 'https://zerodot.io',
+      },
+    }),
+  ],
 })

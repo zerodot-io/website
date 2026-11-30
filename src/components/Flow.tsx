@@ -10,6 +10,9 @@ import {
 } from "lucide-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
+/** Width of the diagram in px, before any zoom. */
+const CANVAS_W = 680;
+
 /** One loop of the demo run, in ms. The dot travels for 70% of it. */
 const CYCLE = 6000;
 const TRAVEL = 0.7;
@@ -186,6 +189,26 @@ export function Flow() {
 	// Server render and reduced motion show the finished run.
 	const [stage, setStage] = useState(ALL_RAN);
 	const dotRef = useRef<HTMLDivElement>(null);
+	const canvasRef = useRef<HTMLDivElement>(null);
+	const [fit, setFit] = useState(1);
+
+	// Small screens: scale the diagram to fit the window, no side scroll.
+	useEffect(() => {
+		const canvas = canvasRef.current;
+		if (!canvas) return;
+		const measure = () => {
+			const style = getComputedStyle(canvas);
+			const inner =
+				canvas.clientWidth -
+				Number.parseFloat(style.paddingLeft) -
+				Number.parseFloat(style.paddingRight);
+			setFit(Math.min(1, inner / CANVAS_W));
+		};
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(canvas);
+		return () => observer.disconnect();
+	}, []);
 
 	useEffect(() => {
 		const dot = dotRef.current;
@@ -239,12 +262,16 @@ export function Flow() {
 					</span>
 				</div>
 				<div
+					ref={canvasRef}
 					className="canvas"
 					role="img"
 					aria-label="Example workflow: a new order arrives, zerodot checks if it is paid, ships it, and sends a reply. If it is not paid, the workflow stops."
 				>
-					<div className="canvas-inner">
-						<svg width="680" height="258" aria-hidden>
+					<div
+						className="canvas-inner"
+						style={{ "--fit": fit } as CSSProperties}
+					>
+						<svg width={CANVAS_W} height="258" aria-hidden>
 							{EDGES.map((e) => (
 								<path
 									key={e.id}

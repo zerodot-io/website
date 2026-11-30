@@ -102,7 +102,6 @@ export const alternatives: Alternative[] = [
 			"fewer nodes and integrations than n8n, so some workflows need an HTTP Request node instead.",
 			"a smaller community, with fewer tutorials and templates.",
 			"no hosted cloud. You run Docker, Postgres, and Valkey.",
-			"no automated n8n import. Workflows are rebuilt by hand.",
 		],
 		move: [
 			"Start with the workflows that matter: webhooks, schedules, and database writes. Rebuild one and run it next to n8n.",
@@ -112,7 +111,7 @@ export const alternatives: Alternative[] = [
 		faq: [
 			{
 				q: "Is zerodot a drop-in replacement for n8n?",
-				a: "No. The editor is similar, but workflows are not compatible. You rebuild a workflow in zerodot and test it beside the n8n one.",
+				a: "No. The editor is similar, but zerodot has a smaller set of nodes. Build the workflow in zerodot and test it beside the n8n one.",
 			},
 			{
 				q: "Can I self-host n8n for free?",

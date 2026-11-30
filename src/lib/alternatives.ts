@@ -63,7 +63,7 @@ export const alternatives: Alternative[] = [
 		description:
 			"Looking for an n8n alternative? Compare AGPL-3.0 licensing, self-hosted pricing, telemetry, and benchmark numbers against zerodot.",
 		h1: "A self-hosted alternative to n8n.",
-		lede: "n8n is the default choice for visual automation. zerodot is a smaller option: core nodes are built in, the rest install as packages, and a self-hosted instance has no execution meter. To move, paste an n8n workflow into the zerodot editor.",
+		lede: "n8n is the default choice for visual automation. zerodot is a smaller option: core nodes are built in, the rest install as packages, and a self-hosted instance has no execution meter. To move, paste an n8n workflow, or a link from n8n.io/workflows, into the zerodot editor.",
 		facts: {
 			license:
 				"Source-available under the Sustainable Use License. Free for internal business and personal use. Not an OSI open-source license.",
@@ -105,7 +105,7 @@ export const alternatives: Alternative[] = [
 			"an n8n import that is not complete: credentials do not come over, and some nodes and expressions need a check by hand.",
 		],
 		move: [
-			"In n8n, select the nodes of a workflow and copy them, or download the workflow JSON. Open a draft in zerodot and paste on the canvas. A link to an n8n template page also works.",
+			"Paste an n8n workflow: copy its nodes in n8n, open a draft in zerodot, and paste on the canvas. Or paste the link of a workflow from https://n8n.io/workflows/.",
 			"zerodot matches each node to a built-in node or a node package, and copies the settings with the same names. When a package is not installed, the editor shows an Install button. A node with no match becomes a No Operation node that passes its input on.",
 			"Read the notes on the canvas. A note marks each node to check: a credential to pick, a schedule rule, or an expression with a name that zerodot does not know. Then test the workflow beside the n8n one.",
 			"Move a trigger at a time: point the webhook or schedule at zerodot, keep n8n as the fallback, then remove the old workflow.",
@@ -113,11 +113,11 @@ export const alternatives: Alternative[] = [
 		faq: [
 			{
 				q: "Is zerodot a drop-in replacement for n8n?",
-				a: "No. You can paste an n8n workflow into the editor, and zerodot converts it. But zerodot has fewer nodes, credentials do not come over, and some nodes need a check. Test each workflow beside the n8n one.",
+				a: "No. You can paste an n8n workflow, or its n8n.io/workflows link, into the editor, and zerodot converts it. But zerodot has fewer nodes, credentials do not come over, and some nodes need a check. Test each workflow beside the n8n one.",
 			},
 			{
 				q: "Can I import my n8n workflows?",
-				a: "Yes. Copy the nodes in n8n, or open the workflow JSON file, and paste it on the zerodot canvas. You can also paste a link to an n8n template page. zerodot keeps the connections, the node names, and the settings that it knows: disabled nodes, retries, continue on error, and run once. n8n expressions such as $json and $('Node name').item.json work as they are, in fields and in the Code node.",
+				a: "Yes. Paste an n8n workflow on the zerodot canvas, or paste the link of a workflow from https://n8n.io/workflows/. zerodot keeps the connections, the node names, and the settings that it knows: disabled nodes, retries, continue on error, and run once. n8n expressions such as $json and $('Node name').item.json work as they are, in fields and in the Code node.",
 			},
 			{
 				q: "Can I self-host n8n for free?",
@@ -138,6 +138,7 @@ export const alternatives: Alternative[] = [
 				label: "n8n Sustainable Use License",
 				href: "https://github.com/n8n-io/n8n/blob/master/LICENSE.md",
 			},
+			{ label: "n8n workflow templates", href: "https://n8n.io/workflows/" },
 		],
 	},
 	{

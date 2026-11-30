@@ -25,7 +25,7 @@ The install script sets up Zerodot on a Linux server with HTTPS. It asks what it
 
 5. Answer the questions. Then read the plan that the script shows, and accept it.
 6. Open `https://zerodot.example.com` and sign up. The first user is the instance admin.
-7. Open **System > Access** and turn **Public signup** off. People that you invite can still join.
+7. Open **System > Instance** and turn **Public signup** off. People that you invite can still join.
 
 Make a copy of `ZERODOT_SECRET_KEY` from the `.env` file in the install folder (default `/var/www/zerodot/.env`). Keep the copy in a safe place. This key encrypts the saved credentials. If you lose it, nobody can open them.
 

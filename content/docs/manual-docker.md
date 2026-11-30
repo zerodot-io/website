@@ -208,7 +208,7 @@ Set up one proxy:
 ## 11. First sign-in
 
 1. Open `https://zerodot.example.com` and sign up. The first user is the instance admin.
-2. Open **System > Access** and turn **Public signup** off. People that you invite can still join.
+2. Open **System > Instance** and turn **Public signup** off. People that you invite can still join.
 
 To lock signup off, set `ZERODOT_SIGNUP_DISABLED=true` in `.env`. Then run `sudo docker compose up -d`.
 

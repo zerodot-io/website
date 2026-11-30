@@ -394,7 +394,7 @@ Do not open ports 3000 to 3003. The services listen on `127.0.0.1` only.
 ## 15. First sign-in
 
 1. Open `https://zerodot.example.com` and sign up. The first user is the instance admin.
-2. Open **System > Access** and turn **Public signup** off.
+2. Open **System > Instance** and turn **Public signup** off.
 
 ## Update
 

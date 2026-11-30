@@ -10,7 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BenchmarkRouteImport } from './routes/benchmark'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as AlternativesIndexRouteImport } from './routes/alternatives/index'
+import { Route as AlternativesSlugRouteImport } from './routes/alternatives/$slug'
 import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as DocsSlugRouteImport } from './routes/docs/$slug'
 import { Route as NodesIndexRouteImport } from './routes/nodes/index'
@@ -21,9 +24,24 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BenchmarkRoute = BenchmarkRouteImport.update({
+  id: '/benchmark',
+  path: '/benchmark',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlternativesIndexRoute = AlternativesIndexRouteImport.update({
+  id: '/alternatives/',
+  path: '/alternatives/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlternativesSlugRoute = AlternativesSlugRouteImport.update({
+  id: '/alternatives/$slug',
+  path: '/alternatives/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocsIndexRoute = DocsIndexRouteImport.update({
@@ -49,50 +67,82 @@ const NodesSlugRoute = NodesSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/benchmark': typeof BenchmarkRoute
   '/pricing': typeof PricingRoute
+  '/alternatives/$slug': typeof AlternativesSlugRoute
   '/docs/$slug': typeof DocsSlugRoute
   '/nodes/$slug': typeof NodesSlugRoute
+  '/alternatives/': typeof AlternativesIndexRoute
   '/docs/': typeof DocsIndexRoute
   '/nodes/': typeof NodesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/benchmark': typeof BenchmarkRoute
   '/pricing': typeof PricingRoute
+  '/alternatives/$slug': typeof AlternativesSlugRoute
   '/docs/$slug': typeof DocsSlugRoute
   '/nodes/$slug': typeof NodesSlugRoute
+  '/alternatives': typeof AlternativesIndexRoute
   '/docs': typeof DocsIndexRoute
   '/nodes': typeof NodesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/benchmark': typeof BenchmarkRoute
   '/pricing': typeof PricingRoute
+  '/alternatives/$slug': typeof AlternativesSlugRoute
   '/docs/$slug': typeof DocsSlugRoute
   '/nodes/$slug': typeof NodesSlugRoute
+  '/alternatives/': typeof AlternativesIndexRoute
   '/docs/': typeof DocsIndexRoute
   '/nodes/': typeof NodesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/pricing' | '/docs/$slug' | '/nodes/$slug' | '/docs/' | '/nodes/'
+    | '/'
+    | '/benchmark'
+    | '/pricing'
+    | '/alternatives/$slug'
+    | '/docs/$slug'
+    | '/nodes/$slug'
+    | '/alternatives/'
+    | '/docs/'
+    | '/nodes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/pricing' | '/docs/$slug' | '/nodes/$slug' | '/docs' | '/nodes'
+  to:
+    | '/'
+    | '/benchmark'
+    | '/pricing'
+    | '/alternatives/$slug'
+    | '/docs/$slug'
+    | '/nodes/$slug'
+    | '/alternatives'
+    | '/docs'
+    | '/nodes'
   id:
     | '__root__'
     | '/'
+    | '/benchmark'
     | '/pricing'
+    | '/alternatives/$slug'
     | '/docs/$slug'
     | '/nodes/$slug'
+    | '/alternatives/'
     | '/docs/'
     | '/nodes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BenchmarkRoute: typeof BenchmarkRoute
   PricingRoute: typeof PricingRoute
+  AlternativesSlugRoute: typeof AlternativesSlugRoute
   DocsSlugRoute: typeof DocsSlugRoute
   NodesSlugRoute: typeof NodesSlugRoute
+  AlternativesIndexRoute: typeof AlternativesIndexRoute
   DocsIndexRoute: typeof DocsIndexRoute
   NodesIndexRoute: typeof NodesIndexRoute
 }
@@ -106,11 +156,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/benchmark': {
+      id: '/benchmark'
+      path: '/benchmark'
+      fullPath: '/benchmark'
+      preLoaderRoute: typeof BenchmarkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pricing': {
       id: '/pricing'
       path: '/pricing'
       fullPath: '/pricing'
       preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alternatives/': {
+      id: '/alternatives/'
+      path: '/alternatives'
+      fullPath: '/alternatives/'
+      preLoaderRoute: typeof AlternativesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alternatives/$slug': {
+      id: '/alternatives/$slug'
+      path: '/alternatives/$slug'
+      fullPath: '/alternatives/$slug'
+      preLoaderRoute: typeof AlternativesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docs/': {
@@ -146,9 +217,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BenchmarkRoute: BenchmarkRoute,
   PricingRoute: PricingRoute,
+  AlternativesSlugRoute: AlternativesSlugRoute,
   DocsSlugRoute: DocsSlugRoute,
   NodesSlugRoute: NodesSlugRoute,
+  AlternativesIndexRoute: AlternativesIndexRoute,
   DocsIndexRoute: DocsIndexRoute,
   NodesIndexRoute: NodesIndexRoute,
 }

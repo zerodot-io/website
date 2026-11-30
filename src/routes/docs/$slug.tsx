@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { SiteFooter, SubHero } from "#/components/Site";
 import { DOC_GROUPS, docs, findDoc } from "#/lib/docs";
+import { breadcrumbJsonLd, clampDescription, jsonLd, seoHead } from "#/lib/seo";
 import { REPO } from "#/lib/site";
 
 export const Route = createFileRoute("/docs/$slug")({
@@ -10,16 +11,31 @@ export const Route = createFileRoute("/docs/$slug")({
 		if (!doc) throw notFound();
 		return doc;
 	},
-	head: ({ loaderData }) => ({
-		meta: [
-			{
-				title: loaderData
-					? `${loaderData.title} | zerodot docs`
-					: "Docs | zerodot",
-			},
-			{ name: "description", content: loaderData?.summary ?? "" },
-		],
-	}),
+	head: ({ loaderData, params }) => {
+		const title = loaderData
+			? `${loaderData.title} | zerodot docs`
+			: "Docs | zerodot";
+		const description = loaderData
+			? clampDescription(
+					`${loaderData.summary} zerodot is self-hosted workflow automation with core nodes built in.`,
+				)
+			: "Install, run, and operate zerodot, self-hosted workflow automation.";
+		return {
+			...seoHead({ title, description, path: `/docs/${params.slug}` }),
+			scripts: [
+				jsonLd(
+					breadcrumbJsonLd([
+						{ name: "Home", path: "/" },
+						{ name: "Docs", path: "/docs" },
+						{
+							name: loaderData?.title ?? "Doc",
+							path: `/docs/${params.slug}`,
+						},
+					]),
+				),
+			],
+		};
+	},
 	notFoundComponent: NotFound,
 	component: DocPage,
 });

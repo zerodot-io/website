@@ -12,6 +12,7 @@
 			"**/.vscode/**/*",
 			"**/rsbuild.config.ts",
 			"!**/src/routeTree.gen.ts",
+			"!**/src/components/charts",
 			"!**/src/styles.css"
 		]
 	},

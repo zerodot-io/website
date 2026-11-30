@@ -1,14 +1,36 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppWindow, Bot, Check, ChevronRight, Lock, Pin } from "lucide-react";
 import type { CSSProperties } from "react";
+import {
+	BenchLegend,
+	GroupedBenchChart,
+	PerToolBenchChart,
+} from "#/components/BenchChart";
 import { Flow } from "#/components/Flow";
 import { Mark } from "#/components/Logo";
 import { NodeTile } from "#/components/NodeTile";
 import { SiteFooter, SiteNav } from "#/components/Site";
 import { allNodes, type NodeEntry, nodes, packages, slugOf } from "#/lib/nodes";
+import {
+	DEFAULT_DESCRIPTION,
+	DEFAULT_TITLE,
+	jsonLd,
+	seoHead,
+	softwareJsonLd,
+} from "#/lib/seo";
 import { INSTALL_URL, REPO } from "#/lib/site";
 
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/")({
+	head: () => ({
+		...seoHead({
+			title: DEFAULT_TITLE,
+			description: DEFAULT_DESCRIPTION,
+			path: "/",
+		}),
+		scripts: [jsonLd(softwareJsonLd)],
+	}),
+	component: Home,
+});
 
 const byType = (types: string[]) =>
 	types
@@ -284,6 +306,41 @@ function Home() {
 							</div>
 						</article>
 					</div>
+				</section>
+
+				{/* ---------- benchmark ---------- */}
+				<section className="block page" aria-labelledby="bench">
+					<header className="block-head">
+						<p className="eyebrow">Benchmark</p>
+						<h2 id="bench">Fast on a small server.</h2>
+						<p>
+							We ran zerodot, n8n and Windmill on 1 vCPU and 1.9 GB of memory.
+							zerodot handled 3.5 times as many webhooks a second as n8n and
+							started in half the time.
+						</p>
+					</header>
+					<BenchLegend />
+					<div className="bench-grid">
+						<GroupedBenchChart
+							title="Webhook throughput"
+							note="req/s, higher is better"
+							scenario="s1"
+							metric="rps"
+							unit="req/s"
+						/>
+						<PerToolBenchChart
+							title="Cold start"
+							note="seconds, lower is better"
+							metric="coldStart"
+							unit="s"
+						/>
+					</div>
+					<p className="block-more">
+						<Link className="link-arrow" to="/benchmark">
+							View all benchmarks
+							<ChevronRight aria-hidden strokeWidth={2} />
+						</Link>
+					</p>
 				</section>
 
 				{/* ---------- nodes ---------- */}

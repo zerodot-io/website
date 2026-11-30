@@ -2,15 +2,23 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { SiteFooter, SubHero } from "#/components/Site";
 import { DOC_GROUPS, docs } from "#/lib/docs";
+import { breadcrumbJsonLd, jsonLd, seoHead } from "#/lib/seo";
 
 export const Route = createFileRoute("/docs/")({
 	head: () => ({
-		meta: [
-			{ title: "Docs | zerodot" },
-			{
-				name: "description",
-				content: "Install zerodot, run it, and learn how each part works.",
-			},
+		...seoHead({
+			title: "Docs | zerodot",
+			description:
+				"Install zerodot on Docker or a server, run your first workflow, and learn how webhooks, nodes, credentials, and scaling work.",
+			path: "/docs",
+		}),
+		scripts: [
+			jsonLd(
+				breadcrumbJsonLd([
+					{ name: "Home", path: "/" },
+					{ name: "Docs", path: "/docs" },
+				]),
+			),
 		],
 	}),
 	component: DocsHome,

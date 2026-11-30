@@ -1,27 +1,50 @@
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 
+import {
+	DEFAULT_DESCRIPTION,
+	DEFAULT_TITLE,
+	jsonLd,
+	organizationJsonLd,
+	SITE_NAME,
+	SITE_TWITTER,
+	SITE_URL,
+	websiteJsonLd,
+} from "../lib/seo";
 import appCss from "../styles.css?url";
-
-const description =
-	"Self-hosted workflow automation that ships only the core nodes. Install packages for the rest. No telemetry. AGPL-3.0.";
 
 export const Route = createRootRoute({
 	head: () => ({
 		meta: [
 			{ charSet: "utf-8" },
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
-			{ title: "zerodot: self-hosted workflow automation" },
-			{ name: "description", content: description },
+			{ title: DEFAULT_TITLE },
+			{ name: "description", content: DEFAULT_DESCRIPTION },
 			{ name: "theme-color", content: "#ffffff" },
-			{ property: "og:title", content: "zerodot" },
-			{ property: "og:description", content: description },
+			{ property: "og:site_name", content: SITE_NAME },
 			{ property: "og:type", content: "website" },
+			{ property: "og:locale", content: "en_US" },
+			{
+				property: "og:image",
+				content: `${SITE_URL}/og.png`,
+			},
+			{ property: "og:image:width", content: "1200" },
+			{ property: "og:image:height", content: "630" },
+			{
+				property: "og:image:alt",
+				content: "zerodot, self-hosted workflow automation",
+			},
+			{ name: "twitter:card", content: "summary_large_image" },
+			{ name: "twitter:site", content: SITE_TWITTER },
+			{ name: "twitter:image", content: `${SITE_URL}/og.png` },
 		],
 		links: [
 			{ rel: "stylesheet", href: appCss },
 			{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+			{ rel: "apple-touch-icon", href: "/og.png" },
 		],
 		scripts: [
+			jsonLd(organizationJsonLd),
+			jsonLd(websiteJsonLd),
 			{
 				defer: true,
 				"data-website-id": "dfid_UheylDB3xyYKvzUpNXstO",

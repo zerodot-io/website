@@ -9,7 +9,10 @@ The website for [zerodot](https://github.com/zerodot-io/zerodot), at [zerodot.io
 | `/`        | Home page.                                                  |
 | `/nodes`   | Built-in nodes and add-on node packages.                    |
 | `/docs`    | Docs, built from the markdown files in the zerodot repo.    |
+| `/benchmark` | Benchmark results against n8n and Windmill, with charts. |
 | `/pricing` | Commercial license tiers, buy buttons, and license details. |
+| `/alternatives` | Comparison of zerodot with n8n, Zapier, Windmill, and Activepieces. |
+| `/alternatives/$slug` | One comparison page per alternative. |
 
 ## Run
 
@@ -49,6 +52,7 @@ This runs Biome for lint and format.
 Two scripts refresh the data files in `src/data`:
 
 - `bun run sync:catalog` refreshes `catalog.json` from the [zerodot-nodes](https://github.com/zerodot-io/zerodot-nodes) repo.
+- `bun run sync:node-docs` refreshes `node-docs.json` from the package READMEs in the same repo. Node pages use it for their "How it works" sections.
 - `bun run sync:docs [path]` builds `docs.json` from the markdown docs of the zerodot repo. The default path is `../zerodot`.
 
 ## Pricing page

@@ -1,40 +1,91 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Search } from "lucide-react";
+import { ChevronRight, Search } from "lucide-react";
 import { useState } from "react";
-import { NodeTile } from "#/components/NodeTile";
+import { NodeIconOnly, NodeTile } from "#/components/NodeTile";
 import { SiteFooter, SubHero } from "#/components/Site";
 import {
 	allNodes,
 	GROUPS,
-	type GroupId,
 	groupOf,
 	type NodeEntry,
 	nodes,
+	packageCategories,
 	packages,
 	slugOf,
 } from "#/lib/nodes";
+import { breadcrumbJsonLd, jsonLd, seoHead } from "#/lib/seo";
 import { NODES_REPO } from "#/lib/site";
 
 export const Route = createFileRoute("/nodes/")({
 	head: () => ({
-		meta: [
-			{ title: "Nodes | zerodot" },
-			{
-				name: "description",
-				content: `${nodes.length} built-in zerodot nodes, and ${packages.length} add-ons to install when you need them.`,
-			},
+		...seoHead({
+			title: "Nodes | zerodot",
+			description: `${nodes.length} built-in zerodot nodes, and ${packages.length} add-on packages to install when you need them.`,
+			path: "/nodes",
+		}),
+		scripts: [
+			jsonLd(
+				breadcrumbJsonLd([
+					{ name: "Home", path: "/" },
+					{ name: "Nodes", path: "/nodes" },
+				]),
+			),
 		],
 	}),
 	component: NodesPage,
 });
 
-type Filter = "all" | GroupId | "addons";
+type Filter = string;
 
-const FILTERS: { id: Filter; title: string }[] = [
-	{ id: "all", title: "All" },
-	...GROUPS.map((g) => ({ id: g.id as Filter, title: g.title as string })),
-	{ id: "addons", title: "Add-ons" },
+const packageFilter = (name: string) => `pkg:${name}`;
+
+const GROUP_NOTES: Record<string, string> = {
+	trigger: "Start a workflow.",
+	logic: "Branch on a condition.",
+	flow: "Control what runs next.",
+	data: "Change and move item data.",
+	file: "Read and write files.",
+	table: "Work with rows.",
+	other: "Everything else built in.",
+};
+
+type SideItem = { id: Filter; title: string; count: number };
+
+const categoryFilter = (id: string) => `cat:${id}`;
+
+const BUILT_IN: SideItem[] = [
+	...GROUPS.map((g) => ({
+		id: g.id as Filter,
+		title: g.title as string,
+		count: allNodes.filter((n) => !n.pkg && groupOf(n) === g.id).length,
+	})),
 ];
+
+const ADD_ONS: SideItem[] = [
+	{
+		id: "addons",
+		title: "All add-ons",
+		count: allNodes.filter((n) => n.pkg).length,
+	},
+	...packageCategories
+		.map((c) => ({
+			id: categoryFilter(c.id),
+			title: c.label,
+			count: allNodes.filter((n) => n.pkg?.categories.includes(c.id)).length,
+		}))
+		.filter((c) => c.count > 0),
+];
+
+const SIDEBAR: { title?: string; items: SideItem[] }[] = [
+	{ items: [{ id: "all", title: "All nodes", count: allNodes.length }] },
+	{ title: "Built-in", items: BUILT_IN },
+	{ title: "Add-ons", items: ADD_ONS },
+];
+
+const categoryLabels = (n: NodeEntry) =>
+	(n.pkg?.categories ?? [])
+		.map((id) => packageCategories.find((c) => c.id === id)?.label ?? "")
+		.join(" ");
 
 function NodeCard({ node }: { node: NodeEntry }) {
 	return (
@@ -55,36 +106,67 @@ function NodeCard({ node }: { node: NodeEntry }) {
 	);
 }
 
+function AddonRow({ node }: { node: NodeEntry }) {
+	return (
+		<Link
+			to="/nodes/$slug"
+			params={{ slug: slugOf(node) }}
+			className="node-row"
+		>
+			<span className="row-icon">
+				<NodeIconOnly node={node} />
+			</span>
+			<span className="row-main">
+				<b>{node.label}</b>
+				<small>{node.description}</small>
+			</span>
+			<code>{node.type}</code>
+			<ChevronRight aria-hidden strokeWidth={1.5} />
+		</Link>
+	);
+}
+
 function NodesPage() {
 	const [query, setQuery] = useState("");
 	const [filter, setFilter] = useState<Filter>("all");
+
 	const needle = query.trim().toLowerCase();
 	const matches = (n: NodeEntry) =>
 		!needle ||
-		`${n.label} ${n.description} ${n.type} ${n.pkg?.label ?? ""}`
+		`${n.label} ${n.description} ${n.type} ${n.pkg?.label ?? ""} ${categoryLabels(n)}`
 			.toLowerCase()
 			.includes(needle);
+
+	const matchesFilter = (n: NodeEntry) => {
+		if (filter === "all") return true;
+		if (filter === "addons") return Boolean(n.pkg);
+		if (filter.startsWith("cat:"))
+			return Boolean(n.pkg?.categories.includes(filter.slice(4)));
+		return !n.pkg && groupOf(n) === filter;
+	};
 
 	const sections = [
 		...GROUPS.map((g) => ({
 			id: g.id as Filter,
+			kind: "core" as const,
 			title: g.title as string,
-			sub: undefined as string | undefined,
-			addon: false,
+			note: GROUP_NOTES[g.id],
+			meta: undefined as string | undefined,
 			items: allNodes.filter(
-				(n) => !n.pkg && groupOf(n) === g.id && matches(n),
+				(n) => !n.pkg && groupOf(n) === g.id && matches(n) && matchesFilter(n),
 			),
 		})),
 		...packages.map((p) => ({
-			id: "addons" as Filter,
+			id: packageFilter(p.name),
+			kind: "package" as const,
 			title: p.label,
-			sub: `${p.name} · v${p.version}`,
-			addon: true,
-			items: allNodes.filter((n) => n.pkg?.name === p.name && matches(n)),
+			note: p.summary,
+			meta: `v${p.version}`,
+			items: allNodes.filter(
+				(n) => n.pkg?.name === p.name && matches(n) && matchesFilter(n),
+			),
 		})),
-	].filter((s) => s.items.length > 0 && (filter === "all" || filter === s.id));
-
-	const shown = sections.reduce((sum, s) => sum + s.items.length, 0);
+	].filter((s) => s.items.length > 0);
 
 	return (
 		<>
@@ -110,56 +192,79 @@ function NodesPage() {
 								spellCheck={false}
 							/>
 						</label>
-						<div className="chips" role="group" aria-label="Filter nodes">
-							{FILTERS.map((f) => (
-								<button
-									key={f.id}
-									type="button"
-									className="filter-chip"
-									aria-pressed={filter === f.id}
-									onClick={() => setFilter(f.id)}
-								>
-									{f.title}
-								</button>
-							))}
-						</div>
 					</div>
 				</header>
 			</SubHero>
 
 			<main className="page node-index">
-				<p className="result-count" aria-live="polite">
-					{shown === 1 ? "1 node" : `${shown} nodes`}
-				</p>
+				<div className="node-layout">
+					<aside className="node-sidebar" aria-label="Browse nodes">
+						{SIDEBAR.map((block) => (
+							<div className="side-block" key={block.title ?? "all"}>
+								{block.title && <h2>{block.title}</h2>}
+								<div className="side-list">
+									{block.items.map((item) => (
+										<button
+											key={item.id}
+											type="button"
+											className="side-item"
+											aria-pressed={filter === item.id}
+											onClick={() => setFilter(item.id)}
+										>
+											<span>{item.title}</span>
+											<span>{item.count}</span>
+										</button>
+									))}
+								</div>
+							</div>
+						))}
+					</aside>
 
-				{sections.length === 0 && (
-					<div className="empty-box">
-						<b>No node matches “{query}”.</b>
-						<p>Try a shorter word, or pick All.</p>
+					<div className="node-results">
+						{sections.length === 0 && (
+							<div className="empty-box">
+								<b>No nodes found.</b>
+								<p>Try a shorter search, or clear the filter.</p>
+							</div>
+						)}
+
+						{sections.map((s) => (
+							<section
+								className={`catalog-section catalog-${s.kind}`}
+								key={`${s.id}-${s.title}`}
+								aria-labelledby={`section-${s.id}`}
+							>
+								<header>
+									<div>
+										<h2 id={`section-${s.id}`}>
+											{s.title}
+											<span>{s.items.length}</span>
+										</h2>
+										<p>{s.note}</p>
+									</div>
+									{s.meta && (
+										<div className="section-meta">
+											<code>{s.meta}</code>
+										</div>
+									)}
+								</header>
+								{s.kind === "core" ? (
+									<div className="node-cards">
+										{s.items.map((n) => (
+											<NodeCard key={n.type} node={n} />
+										))}
+									</div>
+								) : (
+									<div className="node-rows">
+										{s.items.map((n) => (
+											<AddonRow key={n.type} node={n} />
+										))}
+									</div>
+								)}
+							</section>
+						))}
 					</div>
-				)}
-
-				{sections.map((s) => (
-					<section
-						className="node-group"
-						key={`${s.id}-${s.title}`}
-						aria-label={s.title}
-					>
-						<header>
-							<h2>{s.title}</h2>
-							{s.sub ? (
-								<code>{s.sub}</code>
-							) : (
-								<span>{s.items.length} built in</span>
-							)}
-						</header>
-						<div className="node-cards">
-							{s.items.map((n) => (
-								<NodeCard key={n.type} node={n} />
-							))}
-						</div>
-					</section>
-				))}
+				</div>
 
 				<div className="callout">
 					<div>

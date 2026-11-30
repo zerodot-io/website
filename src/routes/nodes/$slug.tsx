@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { NodeIconOnly, NodeTile } from "#/components/NodeTile";
 import { SiteFooter, SubHero } from "#/components/Site";
+import nodeDocs from "#/data/node-docs.json";
 import {
 	allNodes,
 	findNode,
@@ -11,6 +12,7 @@ import {
 	type NodeEntry,
 	slugOf,
 } from "#/lib/nodes";
+import { breadcrumbJsonLd, clampDescription, jsonLd, seoHead } from "#/lib/seo";
 import { NODES_REPO } from "#/lib/site";
 
 export const Route = createFileRoute("/nodes/$slug")({
@@ -19,16 +21,29 @@ export const Route = createFileRoute("/nodes/$slug")({
 		if (!node) throw notFound();
 		return node;
 	},
-	head: ({ loaderData }) => ({
-		meta: [
-			{
-				title: loaderData
-					? `${loaderData.label} node | zerodot`
-					: "Node | zerodot",
-			},
-			{ name: "description", content: loaderData?.description ?? "" },
-		],
-	}),
+	head: ({ loaderData, params }) => {
+		const node = loaderData;
+		const title = node ? `${node.label} node | zerodot` : "Node | zerodot";
+		const description = node
+			? clampDescription(
+					node.pkg
+						? `${node.label} is a ${node.pkg.label} add-on node for zerodot, self-hosted workflow automation. ${node.description}.`
+						: `${node.label} is a built-in node for zerodot, self-hosted workflow automation. ${node.description}.`,
+				)
+			: "A node for zerodot, self-hosted workflow automation.";
+		return {
+			...seoHead({ title, description, path: `/nodes/${params.slug}` }),
+			scripts: [
+				jsonLd(
+					breadcrumbJsonLd([
+						{ name: "Home", path: "/" },
+						{ name: "Nodes", path: "/nodes" },
+						{ name: node?.label ?? "Node", path: `/nodes/${params.slug}` },
+					]),
+				),
+			],
+		};
+	},
 	notFoundComponent: NotFound,
 	component: NodePage,
 });
@@ -127,6 +142,12 @@ function ZapMark() {
 	);
 }
 
+/** HTML is generated at build time from our own synced package READMEs. */
+function SyncedHtml({ html }: { html: string }) {
+	// biome-ignore lint/security/noDangerouslySetInnerHtml: trusted synced content
+	return <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
 const portList = (ports: string[] | undefined, none: string) =>
 	ports && ports.length > 0 ? (
 		<span className="port-chips">
@@ -144,6 +165,10 @@ function NodePage() {
 	const group = pkg
 		? pkg.label
 		: (GROUPS.find((g) => g.id === groupOf(node))?.title ?? "Nodes");
+	const doc = nodeDocs.nodes[node.type as keyof typeof nodeDocs.nodes];
+	const credentialDoc = pkg
+		? nodeDocs.packages[pkg.name as keyof typeof nodeDocs.packages]?.credential
+		: undefined;
 
 	// Other nodes from the same group or package, for the "more" row.
 	const related = allNodes
@@ -206,6 +231,13 @@ function NodePage() {
 						</section>
 					)}
 
+					{doc && (
+						<section className="panel" aria-labelledby="how">
+							<h2 id="how">How it works</h2>
+							<SyncedHtml html={doc} />
+						</section>
+					)}
+
 					<section className="panel" aria-labelledby="settings">
 						<h2 id="settings">Options</h2>
 						{node.fields.length > 0 ? (
@@ -256,6 +288,13 @@ function NodePage() {
 									<code key={c}>{c}</code>
 								))}
 							</span>
+						</section>
+					)}
+
+					{credentialDoc && (
+						<section className="panel" aria-labelledby="package-creds">
+							<h2 id="package-creds">Logins it can use</h2>
+							<SyncedHtml html={credentialDoc} />
 						</section>
 					)}
 				</div>

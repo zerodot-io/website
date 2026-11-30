@@ -2,17 +2,40 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { Accordion, type AccordionEntry } from "#/components/Accordion";
 import { SiteFooter, SubHero } from "#/components/Site";
+import { breadcrumbJsonLd, jsonLd, seoHead } from "#/lib/seo";
 import { LICENSE_URL, REPO } from "#/lib/site";
 
 export const Route = createFileRoute("/pricing")({
 	head: () => ({
-		meta: [
-			{ title: "Pricing | zerodot" },
-			{
-				name: "description",
-				content:
-					"zerodot is free under AGPL-3.0. Buy a commercial license to keep your changes private.",
-			},
+		...seoHead({
+			title: "Pricing and commercial license | zerodot",
+			description:
+				"zerodot is free under AGPL-3.0. Commercial licenses start at $49 one time, so you can keep your changes private. Compare Hobby, Team, Business, and Enterprise.",
+			path: "/pricing",
+		}),
+		scripts: [
+			jsonLd(
+				breadcrumbJsonLd([
+					{ name: "Home", path: "/" },
+					{ name: "Pricing", path: "/pricing" },
+				]),
+			),
+			jsonLd({
+				"@context": "https://schema.org",
+				"@type": "Product",
+				name: "zerodot commercial license",
+				description:
+					"A commercial license for zerodot, self-hosted workflow automation, for teams that want to keep their changes private.",
+				brand: { "@type": "Brand", name: "zerodot" },
+				offers: TIERS.map((tier) => ({
+					"@type": "Offer",
+					name: tier.name,
+					price: tier.price.replace(/[^0-9.]/g, ""),
+					priceCurrency: "USD",
+					url: tier.href,
+					availability: "https://schema.org/InStock",
+				})),
+			}),
 		],
 	}),
 	component: PricingPage,

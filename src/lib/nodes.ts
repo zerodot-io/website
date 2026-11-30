@@ -34,12 +34,23 @@ export type PackageInfo = {
 	sdk: string;
 	icon: string;
 	iconUrl?: string;
+	/** Category ids from `categories`. A package can have more than one. */
+	categories: string[];
 	nodes: { type: string; label: string; description: string }[];
 };
 
+export type PackageCategory = { id: string; label: string };
+
+const typedCatalog = catalog as {
+	categories: PackageCategory[];
+	packages: PackageInfo[];
+};
+
 /** Packages from the zerodot-nodes catalog. Refresh with `bun run sync:catalog`. */
-export const packages: PackageInfo[] = (catalog as { packages: PackageInfo[] })
-	.packages;
+export const packages: PackageInfo[] = typedCatalog.packages;
+
+/** Package categories, such as Email or Analytics, from the same catalog. */
+export const packageCategories: PackageCategory[] = typedCatalog.categories;
 
 /** Any node on the site: a core node, or a node from a package. */
 export type NodeEntry = {

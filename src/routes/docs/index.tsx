@@ -26,15 +26,8 @@ export const Route = createFileRoute("/docs/")({
 
 const START_GROUP = "Start here";
 
-const GROUP_NOTES: Record<string, string> = {
-	Guides: "Do your daily work in zerodot.",
-	"Self-hosting": "Run and keep zerodot on your own server.",
-	"Build nodes": "Make, publish, and share node packages.",
-	Reference: "How each part of zerodot works.",
-};
-
-const startDocs = docs.filter((d) => d.group === START_GROUP);
-const otherGroups = DOC_GROUPS.filter((g) => g !== START_GROUP);
+const groupId = (group: string) =>
+	group.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 function DocsHome() {
 	return (
@@ -68,55 +61,62 @@ function DocsHome() {
 				</header>
 			</SubHero>
 
-			<main className="page docs-home">
-				<section className="docs-start" aria-labelledby="docs-start">
-					<h2 id="docs-start" className="docs-label">
-						Start here
-					</h2>
-					<ol className="docs-steps">
-						{startDocs.map((d, i) => (
-							<li key={d.slug}>
-								<Link
-									to="/docs/$slug"
-									params={{ slug: d.slug }}
-									className="docs-step"
+			<main className="page wide docs-home">
+				<div className="cat-layout">
+					<aside className="cat-side" aria-label="Topics">
+						<nav className="cat-side-list">
+							{DOC_GROUPS.map((group) => (
+								<a
+									key={group}
+									className="side-item"
+									href={`#${groupId(group)}`}
 								>
-									<span className="docs-step-n" aria-hidden="true">
-										{String(i + 1).padStart(2, "0")}
-									</span>
-									<b>{d.title}</b>
-									<small>{d.summary}</small>
-								</Link>
-							</li>
-						))}
-					</ol>
-				</section>
+									<span>{group}</span>
+									<span>{docs.filter((d) => d.group === group).length}</span>
+								</a>
+							))}
+						</nav>
+					</aside>
 
-				{otherGroups.map((group) => {
-					const pages = docs.filter((d) => d.group === group);
-					const id = `docs-${group.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-					return (
-						<section key={group} className="docs-group" aria-labelledby={id}>
-							<header>
-								<h2 id={id} className="docs-label">
-									{group}
-								</h2>
-								{GROUP_NOTES[group] && <p>{GROUP_NOTES[group]}</p>}
-							</header>
-							<ul className="docs-list">
-								{pages.map((d) => (
-									<li key={d.slug}>
-										<Link to="/docs/$slug" params={{ slug: d.slug }}>
-											<b>{d.title}</b>
-											<small>{d.summary}</small>
-											<ChevronRight aria-hidden strokeWidth={2} />
-										</Link>
-									</li>
-								))}
-							</ul>
-						</section>
-					);
-				})}
+					<div className="cat-results">
+						{DOC_GROUPS.map((group) => {
+							const pages = docs.filter((d) => d.group === group);
+							const start = group === START_GROUP;
+							return (
+								<section
+									key={group}
+									id={groupId(group)}
+									className="cat-section"
+									aria-labelledby={`${groupId(group)}-h`}
+								>
+									<h2 id={`${groupId(group)}-h`}>
+										{group} <span>{pages.length}</span>
+									</h2>
+									<div className={start ? "cat-grid start" : "cat-grid"}>
+										{pages.map((d, i) => (
+											<Link
+												key={d.slug}
+												to="/docs/$slug"
+												params={{ slug: d.slug }}
+												className="cat-card"
+											>
+												{start && (
+													<span className="doc-num" aria-hidden="true">
+														{i + 1}
+													</span>
+												)}
+												<span>
+													<b>{d.title}</b>
+													<small>{d.summary}</small>
+												</span>
+											</Link>
+										))}
+									</div>
+								</section>
+							);
+						})}
+					</div>
+				</div>
 			</main>
 
 			<div className="page">

@@ -3,7 +3,6 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { SiteFooter, SubHero } from "#/components/Site";
 import { DOC_GROUPS, docs, findDoc } from "#/lib/docs";
 import { breadcrumbJsonLd, clampDescription, jsonLd, seoHead } from "#/lib/seo";
-import { REPO } from "#/lib/site";
 
 export const Route = createFileRoute("/docs/$slug")({
 	loader: ({ params }) => {
@@ -116,7 +115,7 @@ function DocPage() {
 					/>
 
 					<p className="doc-edit">
-						<a href={`${REPO}/blob/main/${doc.file}`}>
+						<a href={doc.editUrl}>
 							Change this page on GitHub
 							<ChevronRight aria-hidden strokeWidth={2} />
 						</a>

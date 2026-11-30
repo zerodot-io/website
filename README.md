@@ -8,7 +8,7 @@ The website for [zerodot](https://github.com/zerodot-io/zerodot), at [zerodot.io
 | ---------- | ----------------------------------------------------------- |
 | `/`        | Home page.                                                  |
 | `/nodes`   | Built-in nodes and add-on node packages.                    |
-| `/docs`    | Docs, built from the markdown files in the zerodot repo.    |
+| `/docs`    | Docs, built from the markdown files in the zerodot repo and in `content/docs` (self-hosting guides). Run `node scripts/sync-docs.mjs <zerodot repo>`. |
 | `/benchmark` | Benchmark results against n8n and Windmill, with charts. |
 | `/pricing` | Commercial license tiers, buy buttons, and license details. |
 | `/alternatives` | Comparison of zerodot with n8n, Zapier, Windmill, and Activepieces. |

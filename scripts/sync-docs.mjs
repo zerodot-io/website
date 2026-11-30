@@ -1,16 +1,34 @@
-// Build src/data/docs.json from the markdown docs of the zerodot repo.
+// Build src/data/docs.json from the markdown docs of the zerodot repo and of this repo.
 // Usage: node scripts/sync-docs.mjs [path-to-zerodot-repo]   (default: ../zerodot)
+// Pages with `site: true` come from content/docs in this repo (the self-hosting guides).
 import { readFile, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { Marked } from "marked";
 
 const ROOT = process.argv[2] ?? join(import.meta.dirname, "../../zerodot");
+const SITE_ROOT = join(import.meta.dirname, "..");
 const BLOB = "https://github.com/zerodot-io/zerodot/blob/main";
+const SITE_BLOB = "https://github.com/zerodot-io/website/blob/main";
 
 /** Site pages, in sidebar order. `file` is relative to the repo root. */
 const PAGES = [
 	{ slug: "quick-start", group: "Start here", title: "Quick start", file: "README.md", summary: "Run zerodot with Docker on your computer, or from the source code." },
-	{ slug: "install", group: "Start here", title: "Install on a server", file: "docs/deploy-vps.md", summary: "Install zerodot on an Ubuntu or Debian server, with HTTPS." },
+	{ slug: "requirements", group: "Start here", site: true, file: "content/docs/requirements.md", summary: "Server, operating systems, network, domain, and the two install modes." },
+	{ slug: "install", group: "Start here", site: true, file: "content/docs/install.md", summary: "Install zerodot on a Linux server with HTTPS, with one script." },
+	{ slug: "installer-options", group: "Self-hosting", site: true, file: "content/docs/installer-options.md", summary: "All flags and environment variables of install.sh." },
+	{ slug: "installer-safety", group: "Self-hosting", site: true, file: "content/docs/installer-safety.md", summary: "What the install script does not change on your server." },
+	{ slug: "proxy-caddy", group: "Self-hosting", site: true, file: "content/docs/proxy-caddy.md", summary: "HTTPS with Caddy, automatic or by hand." },
+	{ slug: "proxy-nginx", group: "Self-hosting", site: true, file: "content/docs/proxy-nginx.md", summary: "HTTPS with nginx and certbot, automatic or by hand." },
+	{ slug: "proxy-cloudflare-tunnel", group: "Self-hosting", site: true, file: "content/docs/proxy-cloudflare-tunnel.md", summary: "HTTPS with a Cloudflare Tunnel. No open ports." },
+	{ slug: "proxy-cloudflare", group: "Self-hosting", site: true, file: "content/docs/proxy-cloudflare.md", summary: "The Cloudflare proxy (orange cloud) in front of Caddy or nginx." },
+	{ slug: "proxy-other", group: "Self-hosting", site: true, file: "content/docs/proxy-other.md", summary: "Traefik, Nginx Proxy Manager, Caddy in Docker, Apache, and others." },
+	{ slug: "databases", group: "Self-hosting", site: true, file: "content/docs/databases.md", summary: "Postgres and Valkey: containers, the server, or a managed service." },
+	{ slug: "database-on-host", group: "Self-hosting", site: true, file: "content/docs/database-on-host.md", summary: "Docker mode with Postgres and Valkey on the server. Each change and its undo." },
+	{ slug: "backup-and-move", group: "Self-hosting", site: true, file: "content/docs/backup-and-move.md", summary: "Back up, restore, and move the database." },
+	{ slug: "manual-docker", group: "Self-hosting", site: true, file: "content/docs/manual-docker.md", summary: "Docker mode, step by step, without the script." },
+	{ slug: "manual-native", group: "Self-hosting", site: true, file: "content/docs/manual-native.md", summary: "Native mode with systemd, step by step, without the script." },
+	{ slug: "os-notes", group: "Self-hosting", site: true, file: "content/docs/os-notes.md", summary: "Ubuntu, Debian, Fedora, RHEL, Rocky, Alma, and Arch." },
+	{ slug: "troubleshooting", group: "Self-hosting", site: true, file: "content/docs/troubleshooting.md", summary: "Logs, 502 errors, live updates, database access, and build failures." },
 	{ slug: "credentials", group: "Reference", file: "docs/reference/credentials.md", summary: "The secret key, credential tests, and OAuth2." },
 	{ slug: "core-nodes", group: "Reference", file: "docs/reference/core-nodes.md", summary: "Data, file, and Code nodes. Sandbox scaling." },
 	{ slug: "node-packages", group: "Reference", file: "docs/reference/node-packages.md", summary: "Polling triggers, install, and versions." },
@@ -23,6 +41,8 @@ const PAGES = [
 
 const slugByFile = new Map(PAGES.map((p) => [basename(p.file), p.slug]));
 slugByFile.set("README.md", "quick-start");
+// The old server guide of the zerodot repo. The install page of this site replaces it.
+slugByFile.set("deploy-vps.md", "install");
 
 const idOf = (text) =>
 	text
@@ -49,7 +69,7 @@ function rewrite(href, fromFile) {
 
 const out = [];
 for (const page of PAGES) {
-	let md = await readFile(join(ROOT, page.file), "utf8");
+	let md = await readFile(join(page.site ? SITE_ROOT : ROOT, page.file), "utf8");
 	// The README starts with a cover image and a logo title. The site has its own.
 	md = md.replace(/^!\[[^\]]*\]\([^)]*\)\s*/m, "");
 
@@ -76,7 +96,9 @@ for (const page of PAGES) {
 		},
 	});
 	const html = await marked.parse(md);
-	out.push({ ...page, title, html, toc });
+	const { site, ...rest } = page;
+	const editUrl = `${site ? SITE_BLOB : BLOB}/${page.file}`;
+	out.push({ ...rest, title, html, toc, editUrl });
 }
 
 await writeFile(

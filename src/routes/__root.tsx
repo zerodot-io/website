@@ -21,6 +21,15 @@ export const Route = createRootRoute({
 			{ rel: "stylesheet", href: appCss },
 			{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
 		],
+		scripts: [
+			{
+				defer: true,
+				"data-website-id": "dfid_UheylDB3xyYKvzUpNXstO",
+				"data-domain": "zerodot.io",
+				"data-api-url": "https://goat.zerodot.io/api/events",
+				src: "https://goat.zerodot.io/js/script.js",
+			},
+		],
 	}),
 	shellComponent: RootDocument,
 });

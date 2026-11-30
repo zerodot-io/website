@@ -1841,6 +1841,287 @@
     "editUrl": "https://github.com/zerodot-io/website/blob/main/content/docs/troubleshooting.md"
   },
   {
+    "slug": "create-node-package",
+    "group": "Build nodes",
+    "file": "content/docs/create-node-package.md",
+    "summary": "Start a node package from the template, then build and test it.",
+    "title": "Create a node package",
+    "html": "<p>A node package adds nodes and credential types to Zerodot. Use the template to make your own package.</p>\n<p>A community author publishes the package under their own name. Use <code>zerodot-&lt;name&gt;</code> or <code>@scope/zerodot-&lt;name&gt;</code>. Zerodot does not accept other names from a registry. Only the Zerodot team publishes <code>@zerodot/*</code> packages.</p>\n<h2 id=\"make-the-package\"><a class=\"anchor\" href=\"#make-the-package\" aria-hidden=\"true\">#</a>Make the package</h2>\n<p>The template is at <code>github.com/zerodot-io/create</code>. One repository holds one registry. Each folder in <code>packages/*</code> is one npm package. A package can have many nodes.</p>\n<ol>\n<li>Click <strong>Use this template</strong> on GitHub, or copy the folder.</li>\n<li>In the root <code>package.json</code>, set <code>zerodot.registry.name</code> and <code>zerodot.registry.homepage</code>. Admins see the name.</li>\n<li>Rename <code>packages/example</code>. In its <code>package.json</code>, change <code>name</code>, <code>description</code>, <code>zerodot.label</code>, and <code>zerodot.summary</code>.</li>\n<li>Change the node types. Start each type with your own prefix, for example <code>acme.slack.send</code>.</li>\n<li>Set the icon. See <a href=\"#icons\">Icons</a>.</li>\n<li>Run the checks:</li>\n</ol>\n<pre><code class=\"language-sh\">pnpm install\npnpm test\npnpm run check-types\npnpm run lint\n</code></pre>\n<p>To add a package, copy <code>packages/example</code> to <code>packages/&lt;name&gt;</code>. Put nodes that people install together in one package. Make a new package for a different app.</p>\n<h2 id=\"package-name\"><a class=\"anchor\" href=\"#package-name\" aria-hidden=\"true\">#</a>Package name</h2>\n<p>The name without the scope must start with <code>zerodot-</code>. Examples: <code>zerodot-slack</code>, <code>@acme/zerodot-slack</code>. A registry cannot list <code>@zerodot/*</code> names.</p>\n<h2 id=\"node-type-prefix\"><a class=\"anchor\" href=\"#node-type-prefix\" aria-hidden=\"true\">#</a>Node type prefix</h2>\n<p>A node type must be unique. Use your own prefix, for example <code>acme.slack.send</code>. A package cannot replace a built-in node.</p>\n<h2 id=\"files\"><a class=\"anchor\" href=\"#files\" aria-hidden=\"true\">#</a>Files</h2>\n<p>The <code>example</code> package has these files:</p>\n<table>\n<thead>\n<tr>\n<th>File</th>\n<th>Content</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>src/index.ts</code></td>\n<td>Exports <code>nodes</code> and <code>credentialTypes</code>.</td>\n</tr>\n<tr>\n<td><code>src/text-case.ts</code></td>\n<td>A node with no credential.</td>\n</tr>\n<tr>\n<td><code>src/api-request.ts</code></td>\n<td>A node with a credential. It calls an API.</td>\n</tr>\n<tr>\n<td><code>src/credential.ts</code></td>\n<td>A credential type with a token and <code>test()</code>.</td>\n</tr>\n<tr>\n<td><code>src/nodes.test.ts</code></td>\n<td>Tests for the nodes.</td>\n</tr>\n</tbody></table>\n<p><code>package.json</code> has this field:</p>\n<pre><code class=\"language-json\">{ &quot;zerodot&quot;: { &quot;sdk&quot;: &quot;^1.2&quot; } }\n</code></pre>\n<p>It is the range of SDK versions that the package works with. Zerodot checks it before it runs package code. See <a href=\"/docs/node-sdk\">Node SDK reference</a>.</p>\n<h2 id=\"icons\"><a class=\"anchor\" href=\"#icons\" aria-hidden=\"true\">#</a>Icons</h2>\n<p>Each node and credential type has two icon fields:</p>\n<ul>\n<li><code>iconUrl</code>: your logo. Put it in <code>icon.svg</code>. The file <code>src/icon.ts</code> reads it with <code>fileIcon</code>. <code>.png</code> and <code>.webp</code> also work.</li>\n<li><code>icon</code>: the name of a Hugeicons icon, for example <code>Mail01Icon</code>.</li>\n</ul>\n<p>Zerodot shows <code>icon</code> only when the node has no <code>iconUrl</code>. A name that Zerodot does not know shows a circle. If <code>icon.svg</code> is missing, the package does not load.</p>\n<p>Community packages can use both fields. To use only <code>icon</code>, delete <code>icon.svg</code>, <code>src/icon.ts</code>, and each <code>iconUrl</code> line. Also remove <code>icon.svg</code> from <code>files</code> in <code>package.json</code>.</p>\n<h2 id=\"enum-labels-and-hints\"><a class=\"anchor\" href=\"#enum-labels-and-hints\" aria-hidden=\"true\">#</a>Enum labels and hints</h2>\n<p>Each enum in a node config needs <code>labels</code> and <code>hints</code> in <code>.meta()</code>.</p>\n<pre><code class=\"language-ts\">case: z.enum([&quot;upper&quot;, &quot;lower&quot;, &quot;title&quot;]).default(&quot;upper&quot;).meta({\n  title: &quot;Case&quot;,\n  labels: { upper: &quot;UPPER CASE&quot;, lower: &quot;lower case&quot;, title: &quot;Title Case&quot; },\n  hints: {\n    upper: &quot;Make all letters capital letters&quot;,\n    lower: &quot;Make all letters small letters&quot;,\n    title: &quot;Make the first letter of each word a capital letter&quot;,\n  },\n}),\n</code></pre>\n<h2 id=\"tests\"><a class=\"anchor\" href=\"#tests\" aria-hidden=\"true\">#</a>Tests</h2>\n<p>The template tests use <code>node:test</code> and <code>tsx</code>. Run <code>pnpm test</code>. The tests check these items:</p>\n<ul>\n<li>Each node and credential type has an icon.</li>\n<li>Each default config fits its schema.</li>\n<li>Each node runs with a sample input.</li>\n</ul>\n<h2 id=\"build\"><a class=\"anchor\" href=\"#build\" aria-hidden=\"true\">#</a>Build</h2>\n<p>The build makes one CommonJS file: <code>dist/index.cjs</code>. Zerodot can then load a new version without a restart.</p>\n<ul>\n<li><code>@zerodot/node-sdk</code> and <code>zod</code> are peer dependencies. Zerodot gives them. Do not bundle them.</li>\n<li>Put other libraries in <code>dependencies</code>.</li>\n<li>Install scripts do not run. A package with a native build step does not work.</li>\n</ul>\n<h2 id=\"next-steps\"><a class=\"anchor\" href=\"#next-steps\" aria-hidden=\"true\">#</a>Next steps</h2>\n<ol>\n<li>Publish the package and write <code>registry.json</code>. See <a href=\"/docs/publish-node-package\">Publish a node package</a>.</li>\n<li>Ask the Zerodot team to review a version. A reviewed version shows &quot;Verified&quot;. See <a href=\"/docs/get-verified\">Get verified</a>. Verified does not make it an official <code>@zerodot/*</code> package.</li>\n<li>Read the limits in <a href=\"/docs/community-package-limits\">Community package limits</a>.</li>\n</ol>\n",
+    "toc": [
+      {
+        "id": "make-the-package",
+        "text": "Make the package",
+        "depth": 2
+      },
+      {
+        "id": "package-name",
+        "text": "Package name",
+        "depth": 2
+      },
+      {
+        "id": "node-type-prefix",
+        "text": "Node type prefix",
+        "depth": 2
+      },
+      {
+        "id": "files",
+        "text": "Files",
+        "depth": 2
+      },
+      {
+        "id": "icons",
+        "text": "Icons",
+        "depth": 2
+      },
+      {
+        "id": "enum-labels-and-hints",
+        "text": "Enum labels and hints",
+        "depth": 2
+      },
+      {
+        "id": "tests",
+        "text": "Tests",
+        "depth": 2
+      },
+      {
+        "id": "build",
+        "text": "Build",
+        "depth": 2
+      },
+      {
+        "id": "next-steps",
+        "text": "Next steps",
+        "depth": 2
+      }
+    ],
+    "editUrl": "https://github.com/zerodot-io/website/blob/main/content/docs/create-node-package.md"
+  },
+  {
+    "slug": "node-sdk",
+    "group": "Build nodes",
+    "file": "content/docs/node-sdk.md",
+    "summary": "The node contract: run, poll, listen, webhook, and credentials.",
+    "title": "Node SDK reference",
+    "html": "<p>The package <code>@zerodot/node-sdk</code> defines the node contract. Use it to write nodes and credential types.</p>\n<p>For the full contract, see <a href=\"/docs/node-packages\">Node packages</a>.</p>\n<h2 id=\"install\"><a class=\"anchor\" href=\"#install\" aria-hidden=\"true\">#</a>Install</h2>\n<p>Add the SDK and <code>zod</code> as peer dependencies:</p>\n<pre><code class=\"language-sh\">npm install --save-peer @zerodot/node-sdk zod\n</code></pre>\n<p>Set the SDK range in <code>package.json</code>:</p>\n<pre><code class=\"language-json\">{ &quot;zerodot&quot;: { &quot;sdk&quot;: &quot;^1.2&quot; } }\n</code></pre>\n<h2 id=\"sdk-versions\"><a class=\"anchor\" href=\"#sdk-versions\" aria-hidden=\"true\">#</a>SDK versions</h2>\n<p><code>SDK_VERSION</code> is the contract version. In this release it is <code>1.7.0</code>. A minor version only adds. A major version can break a package.</p>\n<p>Zerodot checks the <code>sdk</code> range before it runs package code. A package with no range, or with a range that does not fit, does not load. The function <code>satisfiesSdk(range)</code> tells if the contract fits a range. It accepts a caret range (<code>^1.4</code>) or one exact version.</p>\n<table>\n<thead>\n<tr>\n<th>SDK</th>\n<th>Adds</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>1.4</td>\n<td>Supply ports and supply nodes, nodes as agent tools.</td>\n</tr>\n<tr>\n<td>1.5</td>\n<td>Supplies for tool runs, run cache, <code>close()</code>, port <code>showWhen</code>.</td>\n</tr>\n<tr>\n<td>1.6</td>\n<td><code>kv</code>: a key-value store for each workflow.</td>\n</tr>\n<tr>\n<td>1.7</td>\n<td><code>loadOptions</code>: field options that load from a service.</td>\n</tr>\n</tbody></table>\n<h2 id=\"a-node\"><a class=\"anchor\" href=\"#a-node\" aria-hidden=\"true\">#</a>A node</h2>\n<p>Use <code>defineNode</code>. This node comes from the template (<code>src/text-case.ts</code>).</p>\n<pre><code class=\"language-ts\">import { defineNode, isRecord } from &quot;@zerodot/node-sdk&quot;;\nimport { z } from &quot;zod&quot;;\n\nconst config = z.object({\n  field: z.string().min(1).default(&quot;text&quot;).meta({\n    title: &quot;Field&quot;,\n    description: &quot;The field of the input that has the text&quot;,\n  }),\n});\n\nexport default defineNode({\n  type: &quot;example.textCase&quot;,\n  label: &quot;Text Case&quot;,\n  description: &quot;Change text to upper, lower, or title case&quot;,\n  category: &quot;data&quot;,\n  app: &quot;Example&quot;,\n  icon: &quot;TextIcon&quot;,\n  config,\n  defaultConfig: { field: &quot;text&quot; },\n  ports: { in: [&quot;main&quot;], out: [&quot;main&quot;] },\n  run({ config, input }) {\n    if (!isRecord(input)) throw new Error(&quot;The input must be an object&quot;);\n    const value = input[config.field];\n    if (typeof value !== &quot;string&quot;) throw new Error(`The field &quot;${config.field}&quot; is not text`);\n    return { port: &quot;main&quot;, data: { ...input, [config.field]: value.toUpperCase() } };\n  },\n});\n</code></pre>\n<p>The config can hold expressions, for example <code>{{ $input.name }}</code>. Zerodot resolves them before <code>run</code> gets the config.</p>\n<h2 id=\"a-credential-type-with-a-test\"><a class=\"anchor\" href=\"#a-credential-type-with-a-test\" aria-hidden=\"true\">#</a>A credential type with a test</h2>\n<p>A credential type lists its fields and the secret fields. Zerodot keeps secret fields encrypted. The optional <code>test()</code> runs when the user clicks the test button. Throw an error when the credential does not work.</p>\n<pre><code class=\"language-ts\">import type { CredentialTypeDefinition } from &quot;@zerodot/node-sdk&quot;;\nimport { z } from &quot;zod&quot;;\n\nexport const apiCredential: CredentialTypeDefinition = {\n  type: &quot;example.api&quot;,\n  label: &quot;Example API&quot;,\n  fields: z.object({\n    baseUrl: z.string().url(),\n    token: z.string().min(1),\n  }),\n  secretFields: [&quot;token&quot;],\n  icon: &quot;Key01Icon&quot;,\n  async test(credential) {\n    const response = await fetch(String(credential.data.baseUrl), {\n      headers: { authorization: `Bearer ${String(credential.data.token)}` },\n      signal: AbortSignal.timeout(10_000),\n    });\n    if (!response.ok) throw new Error(`The API answered with status ${response.status}`);\n  },\n};\n</code></pre>\n<p>A node uses the credential with <code>credentialTypes: [&quot;example.api&quot;]</code>. Then <code>run</code> gets <code>credential</code>.</p>\n<p>Export both from <code>src/index.ts</code>:</p>\n<pre><code class=\"language-ts\">export const nodes: NodeDefinition[] = [textCase, apiRequest];\nexport const credentialTypes: CredentialTypeDefinition[] = [apiCredential];\n</code></pre>\n<h2 id=\"contract-parts\"><a class=\"anchor\" href=\"#contract-parts\" aria-hidden=\"true\">#</a>Contract parts</h2>\n<table>\n<thead>\n<tr>\n<th>Part</th>\n<th>Use</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>run</code></td>\n<td>Runs the node. Returns <code>{ port, data }</code>.</td>\n</tr>\n<tr>\n<td><code>poll</code></td>\n<td>Checks a service on a schedule.</td>\n</tr>\n<tr>\n<td><code>listen</code></td>\n<td>Keeps a connection open and emits items.</td>\n</tr>\n<tr>\n<td><code>webhook</code></td>\n<td>Gets calls from outside. Has <code>receive</code>, and optional <code>activate</code> and <code>deactivate</code>.</td>\n</tr>\n<tr>\n<td><code>credentialTypes</code></td>\n<td>Names the credential types that the node uses.</td>\n</tr>\n<tr>\n<td>credential <code>test()</code></td>\n<td>Checks a credential.</td>\n</tr>\n<tr>\n<td><code>loadOptions</code></td>\n<td>Loads field options from a service (SDK 1.7).</td>\n</tr>\n<tr>\n<td><code>kv</code></td>\n<td>A key-value store for the workflow (SDK 1.6).</td>\n</tr>\n<tr>\n<td><code>supplies</code></td>\n<td>Values from supply nodes (SDK 1.5).</td>\n</tr>\n</tbody></table>\n<p>For examples of triggers, polling, and webhooks, see the <a href=\"https://github.com/zerodot-io/nodes\" rel=\"noreferrer\">official packages</a>.</p>\n<h3 id=\"field-options-from-a-service\"><a class=\"anchor\" href=\"#field-options-from-a-service\" aria-hidden=\"true\">#</a>Field options from a service</h3>\n<p>From SDK 1.7, a node can have <code>loadOptions</code>. Each loader has a name. A config field uses the name in its meta:</p>\n<pre><code class=\"language-ts\">pipelineId: z.string().meta({ title: &quot;Pipeline&quot;, loadOptions: &quot;pipelines&quot; }),\n</code></pre>\n<p>A loader gets the config, the credential, and an abort signal. It returns a list of <code>{ label, value }</code>. The loader runs on the server. A loader that takes more than 20 seconds fails. The user can always type a value instead. Community packages can use loaders.</p>\n<h2 id=\"official-only-features\"><a class=\"anchor\" href=\"#official-only-features\" aria-hidden=\"true\">#</a>Official-only features</h2>\n<p>These parts work only in official <code>@zerodot/*</code> packages. Only the Zerodot team publishes those packages.</p>\n<ul>\n<li>Supply nodes, supply ports, and supply modes (<code>supplies</code>).</li>\n<li><code>kv</code> (SDK 1.6). A community package does not get <code>kv</code>.</li>\n</ul>\n<p>For limits of community packages, see <a href=\"/docs/community-package-limits\">Community package limits</a>.</p>\n",
+    "toc": [
+      {
+        "id": "install",
+        "text": "Install",
+        "depth": 2
+      },
+      {
+        "id": "sdk-versions",
+        "text": "SDK versions",
+        "depth": 2
+      },
+      {
+        "id": "a-node",
+        "text": "A node",
+        "depth": 2
+      },
+      {
+        "id": "a-credential-type-with-a-test",
+        "text": "A credential type with a test",
+        "depth": 2
+      },
+      {
+        "id": "contract-parts",
+        "text": "Contract parts",
+        "depth": 2
+      },
+      {
+        "id": "field-options-from-a-service",
+        "text": "Field options from a service",
+        "depth": 3
+      },
+      {
+        "id": "official-only-features",
+        "text": "Official-only features",
+        "depth": 2
+      }
+    ],
+    "editUrl": "https://github.com/zerodot-io/website/blob/main/content/docs/node-sdk.md"
+  },
+  {
+    "slug": "publish-node-package",
+    "group": "Build nodes",
+    "file": "content/docs/publish-node-package.md",
+    "summary": "Publish to npm and list the package in your own registry.",
+    "title": "Publish a node package",
+    "html": "<p>Publish your package to npm. List it in your own registry. Then instance admins can add your registry and install the package.</p>\n<p>You publish under your own name. A community package is not an official <code>@zerodot/*</code> package. You can ask for a review to get the <strong>Verified</strong> badge. See <a href=\"/docs/get-verified\">Get a package verified</a>.</p>\n<p>Start from the template in <a href=\"/docs/create-node-package\">Create a node package</a>.</p>\n<h2 id=\"package-name-rules\"><a class=\"anchor\" href=\"#package-name-rules\" aria-hidden=\"true\">#</a>Package name rules</h2>\n<ul>\n<li>The name without the scope must start with <code>zerodot-</code>, then a letter or a digit. Example: <code>zerodot-slack</code>.</li>\n<li>You can use your own scope. Example: <code>@acme/zerodot-slack</code>.</li>\n<li>Names that start with <code>@zerodot/</code> are not allowed. Zerodot drops them from a registry.</li>\n<li>Zerodot does not show other names from a registry.</li>\n</ul>\n<h2 id=\"publish-a-version\"><a class=\"anchor\" href=\"#publish-a-version\" aria-hidden=\"true\">#</a>Publish a version</h2>\n<ol>\n<li><p>Publish each new or changed package to npm:</p>\n<pre><code class=\"language-sh\">pnpm --filter zerodot-example publish\n</code></pre>\n</li>\n<li><p>Write <code>registry.json</code>:</p>\n<pre><code class=\"language-sh\">pnpm run registry\n</code></pre>\n</li>\n<li><p>Commit <code>registry.json</code>.</p>\n</li>\n<li><p>Put the file on an https address. For example, use a raw GitHub URL:</p>\n<pre><code>https://raw.githubusercontent.com/&lt;you&gt;/&lt;repo&gt;/main/registry.json\n</code></pre>\n</li>\n<li><p>Send the address to the admins who use your packages.</p>\n</li>\n</ol>\n<p>Publish the version to npm before you run <code>pnpm run registry</code>. The script reads the npm checksum (<code>integrity</code>) of each version. It stops if the version is not on npm.</p>\n<p>The script builds all packages in <code>packages/*</code>. It skips a package that is <code>private</code> or has no <code>zerodot.sdk</code>. For the file format, see <a href=\"/docs/node-packages\">Node packages</a>.</p>\n<p>Run <code>pnpm run registry</code> again after each new version. Commit the new <code>registry.json</code>.</p>\n<h2 id=\"registry-rules\"><a class=\"anchor\" href=\"#registry-rules\" aria-hidden=\"true\">#</a>Registry rules</h2>\n<table>\n<thead>\n<tr>\n<th>Rule</th>\n<th>Value</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Address</td>\n<td>https only. No user name or password in it.</td>\n</tr>\n<tr>\n<td>File size</td>\n<td>1 MB at most.</td>\n</tr>\n<tr>\n<td>Redirects</td>\n<td>Not followed. The address must answer with the file.</td>\n</tr>\n<tr>\n<td>Timeout</td>\n<td>10 seconds.</td>\n</tr>\n<tr>\n<td>Refresh</td>\n<td>Zerodot reads the file again after 10 minutes.</td>\n</tr>\n<tr>\n<td>Registries per instance</td>\n<td>20 at most.</td>\n</tr>\n<tr>\n<td>Name clash</td>\n<td>The first registry in the list wins. An official package wins over any registry.</td>\n</tr>\n</tbody></table>\n<p>Zerodot drops a package entry that has no checksum.</p>\n<p>Zerodot installs a package only when npm has the same checksum as <code>registry.json</code>. Zerodot installs the version that <code>registry.json</code> lists.</p>\n<h2 id=\"next-steps\"><a class=\"anchor\" href=\"#next-steps\" aria-hidden=\"true\">#</a>Next steps</h2>\n<ul>\n<li>An admin adds your registry. See <a href=\"/docs/community-registries\">Add a community registry</a>.</li>\n<li>Check the limits of a community package: <a href=\"/docs/community-package-limits\">Community package limits</a>.</li>\n</ul>\n",
+    "toc": [
+      {
+        "id": "package-name-rules",
+        "text": "Package name rules",
+        "depth": 2
+      },
+      {
+        "id": "publish-a-version",
+        "text": "Publish a version",
+        "depth": 2
+      },
+      {
+        "id": "registry-rules",
+        "text": "Registry rules",
+        "depth": 2
+      },
+      {
+        "id": "next-steps",
+        "text": "Next steps",
+        "depth": 2
+      }
+    ],
+    "editUrl": "https://github.com/zerodot-io/website/blob/main/content/docs/publish-node-package.md"
+  },
+  {
+    "slug": "community-registries",
+    "group": "Build nodes",
+    "file": "content/docs/community-registries.md",
+    "summary": "Let an instance install packages from community registries.",
+    "title": "Add a community registry",
+    "html": "<p>A community registry is a <code>registry.json</code> file that lists node packages from other authors. An instance admin adds it in Zerodot.</p>\n<p>Zerodot does not check registries or the packages in them. A package can steal the credentials and data that your workflows give to its nodes.</p>\n<h2 id=\"turn-on-community-packages\"><a class=\"anchor\" href=\"#turn-on-community-packages\" aria-hidden=\"true\">#</a>Turn on community packages</h2>\n<p>Community packages are off by default. Set this variable on web, API, and worker:</p>\n<pre><code>ZERODOT_COMMUNITY_NODES=true\n</code></pre>\n<p>Restart the services. For the variables, see <a href=\"/docs/configuration\">Configuration</a>.</p>\n<p>If <code>ZERODOT_NODES_INSTALL=false</code>, installs are off and this variable has no effect. Packages that are installed stay installed.</p>\n<h2 id=\"add-a-registry\"><a class=\"anchor\" href=\"#add-a-registry\" aria-hidden=\"true\">#</a>Add a registry</h2>\n<p>You must be an instance admin.</p>\n<ol>\n<li>Open <strong>System</strong> &gt; <strong>Nodes</strong>.</li>\n<li>Go to <strong>Community registries</strong>.</li>\n<li>Click <strong>Add registry</strong>.</li>\n<li>Enter the <strong>Registry address</strong>. It must start with <code>https://</code>.</li>\n<li>Read the warning <strong>Anybody can make a registry</strong>.</li>\n<li>Select the box to accept the risk for this instance.</li>\n<li>Click <strong>Add registry</strong>.</li>\n</ol>\n<p>Zerodot reads the file. If the file is not valid or not reachable, it shows an error. An instance can have 20 registries at most.</p>\n<p>The packages of the registry show in the <strong>Community</strong> group. Nothing is installed yet.</p>\n<h2 id=\"install-a-community-package\"><a class=\"anchor\" href=\"#install-a-community-package\" aria-hidden=\"true\">#</a>Install a community package</h2>\n<ol>\n<li>Open <strong>System</strong> &gt; <strong>Nodes</strong>.</li>\n<li>Find the package in the <strong>Community</strong> group.</li>\n<li>Click <strong>Install</strong>.</li>\n<li>Read the warning. A package with the <strong>Verified</strong> badge shows <strong>Verified, but not written by zerodot</strong>. The Zerodot team read the source of this version. That makes bad code less likely, but not impossible.</li>\n<li>Select the box to accept the risk.</li>\n<li>Type the package name in the field.</li>\n<li>Click <strong>Install</strong>.</li>\n</ol>\n<p>Zerodot installs the version that the registry lists. It installs the package only when the npm checksum matches the registry.</p>\n<p>If the registry lists a new version while you read the dialog, the install fails. Check the package again.</p>\n<h2 id=\"versions\"><a class=\"anchor\" href=\"#versions\" aria-hidden=\"true\">#</a>Versions</h2>\n<p>A package stays on the installed version. A new version in the registry does not install itself.</p>\n<p>To change the version:</p>\n<ol>\n<li>Open <strong>System</strong> &gt; <strong>Nodes</strong>.</li>\n<li>Open the package.</li>\n<li>Pick a version.</li>\n<li>Click <strong>Update</strong> or <strong>Downgrade</strong>.</li>\n</ol>\n<p>For more about packages, see <a href=\"/docs/install-node-packages\">Install node packages</a>.</p>\n<h2 id=\"names-that-clash\"><a class=\"anchor\" href=\"#names-that-clash\" aria-hidden=\"true\">#</a>Names that clash</h2>\n<p>If two registries list the same name, the first registry in the list wins. An official <code>@zerodot/*</code> package always wins.</p>\n<h2 id=\"remove-a-registry\"><a class=\"anchor\" href=\"#remove-a-registry\" aria-hidden=\"true\">#</a>Remove a registry</h2>\n<p>Remove a registry from the same list. Its packages no longer show. Packages that you installed from it stay installed. Remove them one by one.</p>\n<h2 id=\"audit-log\"><a class=\"anchor\" href=\"#audit-log\" aria-hidden=\"true\">#</a>Audit log</h2>\n<p>Zerodot records these actions: adding and removing a registry, and installing, updating, and removing a package. See <strong>Recent admin actions</strong> on the <strong>System</strong> page.</p>\n<h2 id=\"allow-only-verified-packages\"><a class=\"anchor\" href=\"#allow-only-verified-packages\" aria-hidden=\"true\">#</a>Allow only verified packages</h2>\n<p>By default, an admin can install any version that a registry lists. To allow only verified versions, set:</p>\n<pre><code>ZERODOT_UNVERIFIED_NODES=false\n</code></pre>\n<p>Zerodot team lists verified versions in <code>verified.json</code>. A version is verified only when the name, the version, and the checksum all match. See <a href=\"/docs/get-verified\">Get a package verified</a>.</p>\n<p>To read the list from another address, set:</p>\n<pre><code>ZERODOT_VERIFIED_NODES_URL=https://example.com/verified.json\n</code></pre>\n<p>If Zerodot cannot read the list, no package counts as verified.</p>\n<h2 id=\"more\"><a class=\"anchor\" href=\"#more\" aria-hidden=\"true\">#</a>More</h2>\n<ul>\n<li><a href=\"/docs/community-package-limits\">Community package limits</a></li>\n<li><a href=\"/docs/install-node-packages\">Install node packages</a></li>\n<li><a href=\"/docs/node-packages\">Node packages</a></li>\n</ul>\n",
+    "toc": [
+      {
+        "id": "turn-on-community-packages",
+        "text": "Turn on community packages",
+        "depth": 2
+      },
+      {
+        "id": "add-a-registry",
+        "text": "Add a registry",
+        "depth": 2
+      },
+      {
+        "id": "install-a-community-package",
+        "text": "Install a community package",
+        "depth": 2
+      },
+      {
+        "id": "versions",
+        "text": "Versions",
+        "depth": 2
+      },
+      {
+        "id": "names-that-clash",
+        "text": "Names that clash",
+        "depth": 2
+      },
+      {
+        "id": "remove-a-registry",
+        "text": "Remove a registry",
+        "depth": 2
+      },
+      {
+        "id": "audit-log",
+        "text": "Audit log",
+        "depth": 2
+      },
+      {
+        "id": "allow-only-verified-packages",
+        "text": "Allow only verified packages",
+        "depth": 2
+      },
+      {
+        "id": "more",
+        "text": "More",
+        "depth": 2
+      }
+    ],
+    "editUrl": "https://github.com/zerodot-io/website/blob/main/content/docs/community-registries.md"
+  },
+  {
+    "slug": "get-verified",
+    "group": "Build nodes",
+    "file": "content/docs/get-verified.md",
+    "summary": "Ask for a review to get the Verified badge.",
+    "title": "Get a package verified",
+    "html": "<p>The Zerodot team can review a version of your community package. A reviewed version shows a <strong>Verified</strong> badge.</p>\n<p>Verified does not make your package an official <code>@zerodot/*</code> package. You still publish under your own name, and you list the package in your own registry. See <a href=\"/docs/publish-node-package\">Publish a node package</a>.</p>\n<h2 id=\"what-verified-means\"><a class=\"anchor\" href=\"#what-verified-means\" aria-hidden=\"true\">#</a>What verified means</h2>\n<ul>\n<li>The team read the source of this version, built it, and compared it with the files on npm.</li>\n<li>The version is in <code>verified.json</code> in <a href=\"https://github.com/zerodot-io/nodes\" rel=\"noreferrer\">zerodot-io/nodes</a>.</li>\n<li>An instance with <code>ZERODOT_UNVERIFIED_NODES=false</code> can install only verified versions.</li>\n</ul>\n<p>Verified makes bad code less likely. It does not remove the risk.</p>\n<h2 id=\"ask-for-a-review\"><a class=\"anchor\" href=\"#ask-for-a-review\" aria-hidden=\"true\">#</a>Ask for a review</h2>\n<p>Use the issue tracker of zerodot-io/nodes only to ask for a review.</p>\n<ol>\n<li>Make the source public, for example on GitHub.</li>\n<li>Tag the version in the source.</li>\n<li>Publish the version to npm.</li>\n<li>Run <code>pnpm run registry</code>. Copy the <code>integrity</code> value of the package from <code>registry.json</code>.</li>\n<li>Open an issue in <a href=\"https://github.com/zerodot-io/nodes/issues\" rel=\"noreferrer\">zerodot-io/nodes</a>. Add:<ul>\n<li>the package name</li>\n<li>the version</li>\n<li>the <code>integrity</code> value</li>\n<li>the address of the source at that tag</li>\n</ul>\n</li>\n</ol>\n<h2 id=\"review-steps\"><a class=\"anchor\" href=\"#review-steps\" aria-hidden=\"true\">#</a>Review steps</h2>\n<p>The team does these steps:</p>\n<ol>\n<li>Read the source at the tag. The team checks what the nodes send, to which hosts, and which dependencies the package has.</li>\n<li>Build the package from the source. The team checks that the files are the files on npm.</li>\n<li>Check that <code>integrity</code> is the checksum that npm has for the version.</li>\n<li>Add the version to <code>verified.json</code>.</li>\n</ol>\n<p>Keep the package small, with few dependencies. The review is then faster.</p>\n<h2 id=\"the-verified-list\"><a class=\"anchor\" href=\"#the-verified-list\" aria-hidden=\"true\">#</a>The verified list</h2>\n<p>Each entry has <code>name</code>, <code>version</code>, <code>integrity</code>, and an optional <code>source</code>:</p>\n<pre><code class=\"language-json\">{\n  &quot;packages&quot;: [\n    {\n      &quot;name&quot;: &quot;zerodot-example&quot;,\n      &quot;version&quot;: &quot;0.1.0&quot;,\n      &quot;integrity&quot;: &quot;sha512-...&quot;,\n      &quot;source&quot;: &quot;https://github.com/zerodot-io/create/tree/&lt;commit&gt;/packages/example&quot;\n    }\n  ]\n}\n</code></pre>\n<p>Zerodot reads the list again after 10 minutes. A version matches only when the name, the version, and the <code>integrity</code> are all the same.</p>\n<h2 id=\"new-versions\"><a class=\"anchor\" href=\"#new-versions\" aria-hidden=\"true\">#</a>New versions</h2>\n<p>Each new version needs a new review. A new version has a new checksum, so it is not verified until the team adds it.</p>\n<p>The team removes a version from the list if it turns out to be bad.</p>\n<h2 id=\"related\"><a class=\"anchor\" href=\"#related\" aria-hidden=\"true\">#</a>Related</h2>\n<ul>\n<li><a href=\"/docs/community-registries\">Add a community registry</a></li>\n<li><a href=\"/docs/community-package-limits\">Community package limits</a></li>\n</ul>\n",
+    "toc": [
+      {
+        "id": "what-verified-means",
+        "text": "What verified means",
+        "depth": 2
+      },
+      {
+        "id": "ask-for-a-review",
+        "text": "Ask for a review",
+        "depth": 2
+      },
+      {
+        "id": "review-steps",
+        "text": "Review steps",
+        "depth": 2
+      },
+      {
+        "id": "the-verified-list",
+        "text": "The verified list",
+        "depth": 2
+      },
+      {
+        "id": "new-versions",
+        "text": "New versions",
+        "depth": 2
+      },
+      {
+        "id": "related",
+        "text": "Related",
+        "depth": 2
+      }
+    ],
+    "editUrl": "https://github.com/zerodot-io/website/blob/main/content/docs/get-verified.md"
+  },
+  {
+    "slug": "community-package-limits",
+    "group": "Build nodes",
+    "file": "content/docs/community-package-limits.md",
+    "summary": "How community packages run, and what they cannot do.",
+    "title": "Community package limits and security",
+    "html": "<p>Zerodot runs each community package in its own process. This page lists what that process can and cannot do.</p>\n<p>For all details, see <a href=\"/docs/node-packages\">Node packages</a>. To make a package, see <a href=\"/docs/create-node-package\">Create a node package</a>.</p>\n<h2 id=\"warning\"><a class=\"anchor\" href=\"#warning\" aria-hidden=\"true\">#</a>Warning</h2>\n<p>Zerodot does not check community packages, except verified versions. A package gets the credentials and the data that your workflows give to its nodes. It can send them to any server on the internet. Add a registry or install a package only when you trust the author.</p>\n<h2 id=\"the-package-process\"><a class=\"anchor\" href=\"#the-package-process\" aria-hidden=\"true\">#</a>The package process</h2>\n<p>Zerodot starts one separate process for each community package. Official <code>@zerodot/*</code> packages run inside Zerodot. The process of a community package:</p>\n<ul>\n<li>Has no environment variables. It cannot read the secret keys or the database address of Zerodot.</li>\n<li>Can read files in its own folder only. It cannot write files, start programs or worker threads, or load native addons.</li>\n<li>Can use the internet. It cannot reach private or local network addresses.</li>\n<li>Has 256 MB of memory. If the process stops, Zerodot starts it again on the next call.</li>\n<li>Gets only the config, the input, and the credential of each call.</li>\n</ul>\n<p>The process has no expression scope, data tables, code sandbox, or sub-workflows. It has no <code>kv</code>.</p>\n<h2 id=\"reach-a-host-in-your-network\"><a class=\"anchor\" href=\"#reach-a-host-in-your-network\" aria-hidden=\"true\">#</a>Reach a host in your network</h2>\n<p>By default, a package cannot reach addresses inside the network of the server. To allow a host, set this variable. Use names or IP addresses, separated by commas.</p>\n<pre><code class=\"language-sh\">ZERODOT_COMMUNITY_NODES_ALLOW_HOSTS=db.internal,10.0.0.5\n</code></pre>\n<h2 id=\"community-nodes-as-agent-tools\"><a class=\"anchor\" href=\"#community-nodes-as-agent-tools\" aria-hidden=\"true\">#</a>Community nodes as agent tools</h2>\n<p>A community node is not an AI Agent tool by default. A model would choose its values. To allow it, set this variable on the web, API, and worker processes:</p>\n<pre><code class=\"language-sh\">ZERODOT_COMMUNITY_NODES_AS_TOOLS=true\n</code></pre>\n<p>Nodes of official packages are not affected.</p>\n<h2 id=\"parts-of-the-contract-that-do-not-work\"><a class=\"anchor\" href=\"#parts-of-the-contract-that-do-not-work\" aria-hidden=\"true\">#</a>Parts of the contract that do not work</h2>\n<p>Zerodot skips a node or a credential type that uses one of these parts:</p>\n<ul>\n<li><code>outPorts()</code> and <code>inPorts()</code>. Use fixed <code>ports</code>.</li>\n<li><code>waitForm()</code> and <code>waitsForCallback()</code>.</li>\n<li>An <code>oauth2</code> function in a credential type. A fixed OAuth2 config works.</li>\n</ul>\n<p>Supply nodes and supply ports need an official <code>@zerodot/*</code> package. Zerodot skips a community node that uses them.</p>\n<p>These parts work: <code>run</code>, <code>poll</code>, <code>listen</code>, <code>webhook</code>, credential <code>test()</code>, and <code>loadOptions</code>.</p>\n<h2 id=\"checksums\"><a class=\"anchor\" href=\"#checksums\" aria-hidden=\"true\">#</a>Checksums</h2>\n<p>Each registry entry has <code>integrity</code>: the npm checksum of the version. Zerodot installs a package only when npm has the same checksum. An entry with no checksum is dropped. After the install, Zerodot checks the checksum again in the npm lock file. If it is not the same, Zerodot removes the package.</p>\n<p>Zerodot does not check the dependencies of a package one by one.</p>\n<h2 id=\"verified-versions\"><a class=\"anchor\" href=\"#verified-versions\" aria-hidden=\"true\">#</a>Verified versions</h2>\n<p>The Zerodot team can review a version. A reviewed version shows &quot;Verified&quot;. It still runs with the same limits. To get a review, see <a href=\"/docs/get-verified\">Get verified</a>.</p>\n<h2 id=\"limits-of-the-protection\"><a class=\"anchor\" href=\"#limits-of-the-protection\" aria-hidden=\"true\">#</a>Limits of the protection</h2>\n<p>Node.js runs these guards. Node.js does not promise that its permission model stops all bad code. For more safety, run Zerodot in containers. Also block private addresses for outgoing traffic with a firewall.</p>\n",
+    "toc": [
+      {
+        "id": "warning",
+        "text": "Warning",
+        "depth": 2
+      },
+      {
+        "id": "the-package-process",
+        "text": "The package process",
+        "depth": 2
+      },
+      {
+        "id": "reach-a-host-in-your-network",
+        "text": "Reach a host in your network",
+        "depth": 2
+      },
+      {
+        "id": "community-nodes-as-agent-tools",
+        "text": "Community nodes as agent tools",
+        "depth": 2
+      },
+      {
+        "id": "parts-of-the-contract-that-do-not-work",
+        "text": "Parts of the contract that do not work",
+        "depth": 2
+      },
+      {
+        "id": "checksums",
+        "text": "Checksums",
+        "depth": 2
+      },
+      {
+        "id": "verified-versions",
+        "text": "Verified versions",
+        "depth": 2
+      },
+      {
+        "id": "limits-of-the-protection",
+        "text": "Limits of the protection",
+        "depth": 2
+      }
+    ],
+    "editUrl": "https://github.com/zerodot-io/website/blob/main/content/docs/community-package-limits.md"
+  },
+  {
     "slug": "credentials",
     "group": "Reference",
     "file": "docs/reference/credentials.md",
@@ -1964,7 +2245,7 @@
     "file": "docs/reference/webhooks.md",
     "summary": "The Webhook node.",
     "title": "Webhooks",
-    "html": "<p>The Webhook node starts a workflow on an HTTP request. A workflow has one trigger node.</p>\n<ul>\n<li><strong>URLs.</strong> The editor shows two URLs with the same last part: the test URL (<code>/hooks-test/&lt;path&gt;</code>) and the production URL (<code>/hooks/&lt;path&gt;</code>). The last part is the <strong>Path</strong> of the node. Without a path, it is a generated token. The test URL works before a publish: click <strong>Listen for test event</strong> and send one request to it. The production URL works after you publish and turn on <strong>Active</strong>. Two triggers cannot use the same path.</li>\n<li><strong>HTTP Method.</strong> <code>GET</code>, <code>POST</code> (default), <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>, or <code>HEAD</code>. A request with another method gets <code>405</code>.</li>\n<li><strong>Authentication.</strong> <code>None</code>, <code>Basic Auth</code> (credential type &quot;Basic auth&quot;), or <code>Header Auth</code> (credential type &quot;Header auth&quot;). A bad or missing login gets <code>401</code> or <code>403</code>.</li>\n<li><strong>Respond.</strong><ul>\n<li><code>Immediately</code>: answer <code>202</code> with <code>{ &quot;runId&quot;: &quot;…&quot; }</code> when the run is queued.</li>\n<li><code>When Last Node Finishes</code>: hold the request until the run ends, then answer with the output of the last node. After <code>ZERODOT_WEBHOOK_SYNC_TIMEOUT_MS</code> (30 s) the answer is <code>202</code>. A failed run gets <code>500</code>.</li>\n<li><code>Using &#39;Respond to Webhook&#39; Node</code>: hold the request until a <strong>Respond to Webhook</strong> node runs. The node sets the status code, headers, and body. A run that ends without this node gets <code>500</code>.</li>\n</ul>\n</li>\n<li><strong>Options</strong> (click <strong>Add option</strong>): Allowed Origins (CORS), IP(s) Allowlist, Ignore Bots, No Response Body, Only Run If (an expression, for example <code>{{ $trigger.body.type === &quot;order&quot; }}</code>), Raw Body, Response Code, Response Data, and Response Headers.</li>\n<li>The IP allowlist reads <code>X-Forwarded-For</code>. It works only when <code>ZERODOT_TRUST_PROXY=true</code> and a proxy that you control sets the header. Without it, the allowlist rejects every request.</li>\n<li>The test URL checks the method only. It does not apply authentication, the allowlist, or the other options.</li>\n<li>Not built: an option for the field name of binary data. zerodot has no binary store for webhook bodies.</li>\n</ul>\n",
+    "html": "<p>The Webhook node starts a workflow on an HTTP request. A workflow has one trigger node.</p>\n<ul>\n<li><strong>URLs.</strong> The editor shows two URLs with the same last part: the test URL (<code>/hooks-test/&lt;path&gt;</code>) and the production URL (<code>/hooks/&lt;path&gt;</code>). The last part is the <strong>Path</strong> of the node. Without a path, it is a generated token. The test URL works before a publish: click <strong>Listen for test event</strong> and send one request to it. The production URL works after you publish and turn on <strong>Active</strong>. Two triggers cannot use the same path.</li>\n<li><strong>HTTP Method.</strong> <code>GET</code>, <code>POST</code> (default), <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>, or <code>HEAD</code>. A request with another method gets <code>405</code>.</li>\n<li><strong>Authentication.</strong> <code>None</code>, <code>Basic Auth</code> (credential type &quot;Basic auth&quot;), <code>Header Auth</code> (credential type &quot;Header auth&quot;), or <code>JWT Auth</code> (credential type &quot;JWT auth&quot;). A bad or missing login gets <code>401</code> or <code>403</code>.</li>\n<li><strong>JWT Auth.</strong> The request sends <code>Authorization: Bearer &lt;token&gt;</code>. The credential sets the algorithm. HS256, HS384, and HS512 use a secret. RS, PS, and ES algorithms use a public key (PEM). The <code>alg</code> in the token must be the same as the algorithm of the credential. A token after its <code>exp</code> time or before its <code>nbf</code> time gets <code>403</code>.</li>\n<li><strong>Respond.</strong><ul>\n<li><code>Immediately</code>: answer <code>202</code> with <code>{ &quot;runId&quot;: &quot;…&quot; }</code> when the run is queued.</li>\n<li><code>When Last Node Finishes</code>: hold the request until the run ends, then answer with the output of the last node. After <code>ZERODOT_WEBHOOK_SYNC_TIMEOUT_MS</code> (30 s) the answer is <code>202</code>. A failed run gets <code>500</code>.</li>\n<li><code>Using &#39;Respond to Webhook&#39; Node</code>: hold the request until a <strong>Respond to Webhook</strong> node runs. The node sets the status code, headers, and body. A run that ends without this node gets <code>500</code>.</li>\n</ul>\n</li>\n<li><strong>Options</strong> (click <strong>Add option</strong>): Allowed Origins (CORS), Binary Property, IP(s) Allowlist, Ignore Bots, No Response Body, Only Run If (an expression, for example <code>{{ $trigger.body.type === &quot;order&quot; }}</code>), Raw Body, Response Code, Response Data, and Response Headers.</li>\n<li>The IP allowlist reads <code>X-Forwarded-For</code>. It works only when <code>ZERODOT_TRUST_PROXY=true</code> and a proxy that you control sets the header. Without it, the allowlist rejects every request.</li>\n<li>The test URL checks the method only. It does not apply authentication, the allowlist, or the other options.</li>\n<li><strong>Binary Property.</strong> For <code>POST</code>, <code>PUT</code>, and <code>PATCH</code>, the node saves the body as a file in <code>binary.&lt;name&gt;</code> of the input: base64 text with the <code>mimeType</code> from <code>Content-Type</code>. Then <code>body</code> is empty. There is no separate binary store.</li>\n</ul>\n",
     "toc": [],
     "editUrl": "https://github.com/zerodot-io/zerodot/blob/main/docs/reference/webhooks.md"
   },
@@ -1984,7 +2265,7 @@
     "file": "docs/reference/editor.md",
     "summary": "Loops, test runs, import, and export.",
     "title": "Editor",
-    "html": "<h2 id=\"loops-and-joins\"><a class=\"anchor\" href=\"#loops-and-joins\" aria-hidden=\"true\">#</a>Loops and joins</h2>\n<ul>\n<li>An edge can go back to an earlier node. Drag from the <strong>+</strong> of a node to another node, or from the output dot to an input. A loop needs a way out: use an <strong>If</strong> or <strong>Switch</strong> node to choose the edge that goes back, and the edge that leaves.</li>\n<li>A node can have more than one parent. It runs once for each parent that sends data (not once for all of them).</li>\n<li>A node that runs again has a new attempt number in the run page. The page shows the last one.</li>\n<li>A trigger node has no input, so an edge cannot lead into it.</li>\n<li>A run stops with an error after <code>ZERODOT_MAX_NODE_RUNS</code> node runs (default 1000). This stops a loop that does not end.</li>\n<li>To remove an edge, put the pointer on it and click the <strong>X</strong>.</li>\n</ul>\n<h3 id=\"loop-over-items\"><a class=\"anchor\" href=\"#loop-over-items\" aria-hidden=\"true\">#</a>Loop Over Items</h3>\n<p>The <code>Loop Over Items</code> node runs the nodes on its <code>loop</code> output once for each item (or batch) of a list.</p>\n<ol>\n<li>Set <code>list</code> to an expression for the list, for example <code>{{ $input.users }}</code>. Set <code>batchSize</code> (default 1).</li>\n<li>Connect the <code>loop</code> output to the nodes that do the work. Connect the last of them back to the input of the loop node (the node has one input).</li>\n<li>Connect the <code>done</code> output to the nodes that run after the last pass.</li>\n</ol>\n<p>On each pass the nodes on <code>loop</code> get <code>{ items, item, index, total }</code>. <code>items</code> is the batch, <code>item</code> is its first element, <code>index</code> is the position of the first element in the list, and <code>total</code> is the length of the list. When the list is empty, the loop goes to <code>done</code> at once. <code>done</code> sends an array: the data that came back, one entry for each pass. A pass that does not come back to the loop node (for example an <code>If</code> branch that ends) ends the whole loop, and <code>done</code> does not run.</p>\n<p>All node runs of a loop count against <code>ZERODOT_MAX_NODE_RUNS</code> (default 1000). A loop of 200 items with 4 nodes in its body uses about 1000. Raise the limit for long loops. A wait inside the loop body works: the run stops, and goes on at the same item.</p>\n<h2 id=\"credential-values-in-an-expression\"><a class=\"anchor\" href=\"#credential-values-in-an-expression\" aria-hidden=\"true\">#</a>Credential values in an expression</h2>\n<p>A node can put a field of a credential in its config. Use this when a service needs a secret in the URL or in the body, for example a Telegram bot token:</p>\n<p><code>https://api.telegram.org/bot{{ $credentials[&quot;Telegram bot&quot;].token }}/sendDice</code></p>\n<ul>\n<li>Write the name of the credential and the field as text: <code>$credentials[&quot;name&quot;].field</code>. A name that comes from an expression is not allowed. The whole credential is not allowed.</li>\n<li>The credential must be in the same project. The run fails when the credential or the field does not exist.</li>\n<li>Only the config of the node can read it. The <code>Code</code> node, raw config fields, and community node expression scope do not get <code>$credentials</code>.</li>\n<li>The editor shows <code>••••••</code> for the value in the preview. The browser never gets the real value.</li>\n<li>The engine removes the value from the node output, the logs, and the error. It removes the raw text and the percent-encoded text. It does not remove other forms, for example Base64. It does not remove a value shorter than 4 characters.</li>\n<li>Anyone who can edit a workflow can send a credential of the project to any URL. Give edit access only to people you trust with these credentials.</li>\n</ul>\n<p>For a credential that is only a header (bearer, basic, header), pick it in the credential field of the node. To pick it by a value in the run, use <strong>Expression</strong> on that field.</p>\n<h2 id=\"test-runs-in-the-editor\"><a class=\"anchor\" href=\"#test-runs-in-the-editor\" aria-hidden=\"true\">#</a>Test runs in the editor</h2>\n<ul>\n<li><strong>Test run</strong> runs the whole draft graph.</li>\n<li><strong>Run to here</strong> (node dialog) runs the path from the trigger to the selected node and stops after it. Other branches do not run.</li>\n<li><strong>Execute step</strong> (node dialog) runs only the selected node. Its input is the last output of the node before it, or the pinned data of that node. The run does not use the pin of the node that you execute. A node with no input data shows a message.</li>\n<li><strong>Pin output</strong> keeps the output of a node. Test runs use it and skip the node. Production runs ignore pins.</li>\n<li>Test runs use real credentials and write real data.</li>\n</ul>\n<p>The REST route <code>POST /api/v1/workflows/:id/test</code> takes <code>toNodeId</code> for run to node.</p>\n<h2 id=\"import-and-export\"><a class=\"anchor\" href=\"#import-and-export\" aria-hidden=\"true\">#</a>Import and export</h2>\n<ul>\n<li><strong>Export</strong> (editor) downloads the draft as <code>&lt;name&gt;.zerodot.json</code>. The same file comes from <code>GET /api/v1/workflows/:id/export</code>.</li>\n<li><strong>Import</strong> (workflow list) makes a new draft from a file. The API route is <code>POST /api/v1/workflows/import</code> with <code>{ &quot;file&quot;: ... }</code>.</li>\n<li>The file holds the graph, the name, and the variable keys that the graph reads. It holds no variable values and no credential data. Pinned data stays in the file: remove it first if it holds private data.</li>\n<li>An import clears a credential that the project does not have. The page lists the nodes that need a new credential, and the variable keys that the project does not have.</li>\n</ul>\n",
+    "html": "<h2 id=\"loops-and-joins\"><a class=\"anchor\" href=\"#loops-and-joins\" aria-hidden=\"true\">#</a>Loops and joins</h2>\n<ul>\n<li>An edge can go back to an earlier node. Drag from the <strong>+</strong> of a node to another node, or from the output dot to an input. A loop needs a way out: use an <strong>If</strong> or <strong>Switch</strong> node to choose the edge that goes back, and the edge that leaves.</li>\n<li>A node can have more than one parent. It runs once for each parent that sends data (not once for all of them).</li>\n<li>A node that runs again has a new attempt number in the run page. The page shows the last one.</li>\n<li>A trigger node has no input, so an edge cannot lead into it.</li>\n<li>A run stops with an error after <code>ZERODOT_MAX_NODE_RUNS</code> node runs (default 1000). This stops a loop that does not end.</li>\n<li>To remove an edge, put the pointer on it and click the <strong>X</strong>.</li>\n</ul>\n<h3 id=\"loop-over-items\"><a class=\"anchor\" href=\"#loop-over-items\" aria-hidden=\"true\">#</a>Loop Over Items</h3>\n<p>The <code>Loop Over Items</code> node runs the nodes on its <code>loop</code> output once for each item (or batch) of a list.</p>\n<ol>\n<li>Set <code>list</code> to an expression for the list, for example <code>{{ $input.users }}</code>. Set <code>batchSize</code> (default 1).</li>\n<li>Connect the <code>loop</code> output to the nodes that do the work. Connect the last of them back to the input of the loop node (the node has one input).</li>\n<li>Connect the <code>done</code> output to the nodes that run after the last pass.</li>\n</ol>\n<p>On each pass the nodes on <code>loop</code> get <code>{ items, item, index, total }</code>. <code>items</code> is the batch, <code>item</code> is its first element, <code>index</code> is the position of the first element in the list, and <code>total</code> is the length of the list. When the list is empty, the loop goes to <code>done</code> at once. <code>done</code> sends an array: the data that came back, one entry for each pass. A pass that does not come back to the loop node (for example an <code>If</code> branch that ends) ends the whole loop, and <code>done</code> does not run.</p>\n<p>All node runs of a loop count against <code>ZERODOT_MAX_NODE_RUNS</code> (default 1000). A loop of 200 items with 4 nodes in its body uses about 1000. Raise the limit for long loops. A wait inside the loop body works: the run stops, and goes on at the same item.</p>\n<h2 id=\"credential-values-in-an-expression\"><a class=\"anchor\" href=\"#credential-values-in-an-expression\" aria-hidden=\"true\">#</a>Credential values in an expression</h2>\n<p>A node can put a field of a credential in its config. Use this when a service needs a secret in the URL or in the body, for example a Telegram bot token:</p>\n<p><code>https://api.telegram.org/bot{{ $credentials[&quot;Telegram bot&quot;].token }}/sendDice</code></p>\n<ul>\n<li>Write the name of the credential and the field as text: <code>$credentials[&quot;name&quot;].field</code>. A name that comes from an expression is not allowed. The whole credential is not allowed.</li>\n<li>The credential must be in the same project. The run fails when the credential or the field does not exist.</li>\n<li>Only the config of the node can read it. The <code>Code</code> node, raw config fields, and community node expression scope do not get <code>$credentials</code>.</li>\n<li>The editor shows <code>••••••</code> for the value in the preview. The browser never gets the real value.</li>\n<li>The engine removes the value from the node output, the logs, and the error. It removes the raw text and the percent-encoded text. It does not remove other forms, for example Base64. It does not remove a value shorter than 4 characters.</li>\n<li>Anyone who can edit a workflow can send a credential of the project to any URL. Give edit access only to people you trust with these credentials.</li>\n</ul>\n<p>For a credential that is only a header (bearer, basic, header), pick it in the credential field of the node. To pick it by a value in the run, use <strong>Expression</strong> on that field.</p>\n<h2 id=\"test-runs-in-the-editor\"><a class=\"anchor\" href=\"#test-runs-in-the-editor\" aria-hidden=\"true\">#</a>Test runs in the editor</h2>\n<ul>\n<li><strong>Test run</strong> runs the whole draft graph.</li>\n<li><strong>Execute step</strong> (node dialog) runs only the selected node. Its input is the last output of the node before it, or the pinned data of that node. The run does not use the pin of the node that you execute. A node with no input data shows a message.</li>\n<li><strong>Pin output</strong> keeps the output of a node. Test runs use it and skip the node. Production runs ignore pins.</li>\n<li>Test runs use real credentials and write real data.</li>\n</ul>\n<p>Run to a node is in the API only. The REST route <code>POST /api/v1/workflows/:id/test</code> takes <code>toNodeId</code>: the run goes from the trigger to that node and stops after it. Other branches do not run.</p>\n<h2 id=\"import-and-export\"><a class=\"anchor\" href=\"#import-and-export\" aria-hidden=\"true\">#</a>Import and export</h2>\n<ul>\n<li><strong>Export</strong> (editor) downloads the draft as <code>&lt;name&gt;.zerodot.json</code>. The same file comes from <code>GET /api/v1/workflows/:id/export</code>.</li>\n<li><strong>Import</strong> (workflow list) makes a new draft from a file. The API route is <code>POST /api/v1/workflows/import</code> with <code>{ &quot;file&quot;: ... }</code>.</li>\n<li>The file holds the graph, the name, and the variable keys that the graph reads. It holds no variable values and no credential data. Pinned data stays in the file: remove it first if it holds private data.</li>\n<li>An import clears a credential that the project does not have. The page lists the nodes that need a new credential, and the variable keys that the project does not have.</li>\n</ul>\n",
     "toc": [
       {
         "id": "loops-and-joins",

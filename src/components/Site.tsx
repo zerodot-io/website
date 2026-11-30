@@ -42,10 +42,19 @@ export function SiteFooter() {
 	);
 }
 
-/** Top band for inner pages: the nav and a page head over a small gradient wedge. */
-export function SubHero({ children }: { children: ReactNode }) {
+/**
+ * Top band for inner pages: the nav and a page head over a small gradient wedge.
+ * `wide` gives the page more width, for pages with a sidebar.
+ */
+export function SubHero({
+	children,
+	wide = false,
+}: {
+	children: ReactNode;
+	wide?: boolean;
+}) {
 	return (
-		<div className="band sub-band">
+		<div className={wide ? "band sub-band wide" : "band sub-band"}>
 			<div className="hero-bg" aria-hidden="true">
 				<i />
 				<i />

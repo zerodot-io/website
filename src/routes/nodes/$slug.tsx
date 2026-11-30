@@ -1,16 +1,17 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, ChevronRight, Copy } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Grid } from "#/components/NodeCard";
 import { NodeIconOnly, NodeTile } from "#/components/NodeTile";
 import { SiteFooter, SubHero } from "#/components/Site";
 import nodeDocs from "#/data/node-docs.json";
+import { type Item, items, titleOf, topicOf } from "#/lib/catalog";
 import {
 	allNodes,
 	findNode,
-	GROUPS,
 	groupOf,
 	isTrigger,
 	type NodeEntry,
-	slugOf,
 } from "#/lib/nodes";
 import { breadcrumbJsonLd, clampDescription, jsonLd, seoHead } from "#/lib/seo";
 import { NODES_REPO } from "#/lib/site";
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/nodes/$slug")({
 		const description = node
 			? clampDescription(
 					node.pkg
-						? `${node.label} is a ${node.pkg.label} add-on node for zerodot, self-hosted workflow automation. ${node.description}.`
+						? `${node.label} is a ${node.pkg.label} node for zerodot, self-hosted workflow automation. ${node.description}.`
 						: `${node.label} is a built-in node for zerodot, self-hosted workflow automation. ${node.description}.`,
 				)
 			: "A node for zerodot, self-hosted workflow automation.";
@@ -159,41 +160,96 @@ const portList = (ports: string[] | undefined, none: string) =>
 		none
 	);
 
+/** The node type, with a button that copies it. */
+function CopyType({ value }: { value: string }) {
+	const [copied, setCopied] = useState(false);
+	useEffect(() => {
+		if (!copied) return;
+		const t = window.setTimeout(() => setCopied(false), 1600);
+		return () => window.clearTimeout(t);
+	}, [copied]);
+	return (
+		<button
+			type="button"
+			className="meta-chip copy-chip"
+			data-copied={copied ? "true" : undefined}
+			aria-label={`Copy ${value}`}
+			onClick={() => {
+				navigator.clipboard?.writeText(value).then(() => setCopied(true));
+			}}
+		>
+			<code>{value}</code>
+			<span className="copy-icons" aria-hidden>
+				<Copy strokeWidth={2} />
+				<Check strokeWidth={2} />
+			</span>
+		</button>
+	);
+}
+
+/** True when synced HTML only says that there is nothing, such as "None." */
+const isEmptyDoc = (html: string | undefined) =>
+	!html || /^none\.?$/i.test(html.replace(/<[^>]+>/g, "").trim());
+
+const asItem = (n: NodeEntry): Item => ({
+	key: n.type,
+	label: n.label,
+	description: n.description,
+	node: n,
+	topics: [],
+	text: "",
+});
+
 function NodePage() {
 	const node = Route.useLoaderData();
 	const pkg = node.pkg;
-	const group = pkg
-		? pkg.label
-		: (GROUPS.find((g) => g.id === groupOf(node))?.title ?? "Nodes");
+	const topic = topicOf(node);
+	const topicTitle = titleOf(topic);
 	const doc = nodeDocs.nodes[node.type as keyof typeof nodeDocs.nodes];
 	const credentialDoc = pkg
 		? nodeDocs.packages[pkg.name as keyof typeof nodeDocs.packages]?.credential
 		: undefined;
+	const showLogins =
+		node.credentialTypes.length > 0 || !isEmptyDoc(credentialDoc);
 
-	// Other nodes from the same group or package, for the "more" row.
-	const related = allNodes
+	/* Nodes from the same package or group first, then more from the same topic. */
+	const siblings = allNodes
 		.filter((n) =>
 			pkg ? n.pkg?.name === pkg.name : !n.pkg && groupOf(n) === groupOf(node),
 		)
 		.filter((n) => n.type !== node.type)
-		.slice(0, 6);
+		.map(asItem);
+	const sameTopic = items.filter(
+		(i) =>
+			i.topics.includes(topic) &&
+			i.node.type !== node.type &&
+			i.pkg?.name !== pkg?.name &&
+			!siblings.some((s) => s.key === i.key),
+	);
+	const related = [...siblings, ...sameTopic].slice(0, 6);
+	const relatedTitle =
+		siblings.length > 0 && pkg
+			? `More in ${pkg.label}`
+			: `More in ${topicTitle}`;
 
 	return (
 		<>
-			<SubHero>
+			<SubHero wide>
 				<header className="node-hero">
 					<div>
-						<Link className="crumb" to="/nodes">
-							<ChevronLeft aria-hidden strokeWidth={2} />
-							All nodes
-						</Link>
-						<p className="eyebrow">{group}</p>
+						<nav className="crumb" aria-label="Breadcrumb">
+							<Link to="/nodes">Nodes</Link>
+							<ChevronRight aria-hidden strokeWidth={2} />
+							<Link to="/nodes" search={{ topic }}>
+								{topicTitle}
+							</Link>
+						</nav>
 						<h1>{node.label}</h1>
 						<p className="node-lede">{node.description}.</p>
 						<div className="meta-row">
-							<code className="meta-chip">{node.type}</code>
+							<CopyType value={node.type} />
 							<span className="meta-chip">
-								{pkg ? `Add-on · v${pkg.version}` : "Built in"}
+								{pkg ? `v${pkg.version}` : "Built in"}
 							</span>
 							<a className="link-arrow" href={NODES_REPO}>
 								Source
@@ -205,11 +261,11 @@ function NodePage() {
 				</header>
 			</SubHero>
 
-			<main className="page node-detail">
+			<main className="page wide node-detail">
 				<div className="node-main">
 					{pkg && (
-						<section className="panel" aria-labelledby="add">
-							<h2 id="add">Add it</h2>
+						<section className="doc-block" aria-labelledby="add">
+							<h2 id="add">Install</h2>
 							<p>{pkg.description}</p>
 							<div className="mock-list install-row">
 								<div>
@@ -232,15 +288,15 @@ function NodePage() {
 					)}
 
 					{doc && (
-						<section className="panel" aria-labelledby="how">
+						<section className="doc-block" aria-labelledby="how">
 							<h2 id="how">How it works</h2>
 							<SyncedHtml html={doc} />
 						</section>
 					)}
 
-					<section className="panel" aria-labelledby="settings">
-						<h2 id="settings">Options</h2>
-						{node.fields.length > 0 ? (
+					{node.fields.length > 0 && (
+						<section className="doc-block" aria-labelledby="settings">
+							<h2 id="settings">Options</h2>
 							<ul className="fields">
 								{node.fields.map((f) => (
 									<li key={f.name}>
@@ -267,48 +323,45 @@ function NodePage() {
 									</li>
 								))}
 							</ul>
-						) : (
-							<p>
-								{pkg
-									? "The options show in the editor after you install the add-on."
-									: "This node has no options. Add it, and it works."}
-							</p>
-						)}
-					</section>
-
-					{node.credentialTypes.length > 0 && (
-						<section className="panel" aria-labelledby="creds">
-							<h2 id="creds">Logins it can use</h2>
-							<p>
-								This node can use these saved logins. zerodot keeps each one
-								encrypted.
-							</p>
-							<span className="port-chips">
-								{node.credentialTypes.map((c) => (
-									<code key={c}>{c}</code>
-								))}
-							</span>
 						</section>
 					)}
 
-					{credentialDoc && (
-						<section className="panel" aria-labelledby="package-creds">
-							<h2 id="package-creds">Logins it can use</h2>
-							<SyncedHtml html={credentialDoc} />
+					{showLogins && (
+						<section className="doc-block" aria-labelledby="creds">
+							<h2 id="creds">Logins it can use</h2>
+							{node.credentialTypes.length > 0 && (
+								<>
+									<p>
+										This node can use these saved logins. zerodot keeps each one
+										encrypted.
+									</p>
+									<span className="port-chips">
+										{node.credentialTypes.map((c) => (
+											<code key={c}>{c}</code>
+										))}
+									</span>
+								</>
+							)}
+							{!isEmptyDoc(credentialDoc) && credentialDoc && (
+								<SyncedHtml html={credentialDoc} />
+							)}
 						</section>
 					)}
 				</div>
 
 				<aside className="glance" aria-label="At a glance">
-					<h2>At a glance</h2>
 					<dl>
 						<div>
 							<dt>Kind</dt>
-							<dd>{pkg ? "Add-on" : "Built in"}</dd>
+							<dd>{pkg ? "Install from the editor" : "Built in"}</dd>
 						</div>
 						<div>
-							<dt>Group</dt>
-							<dd>{group}</dd>
+							<dt>Topic</dt>
+							<dd>
+								<Link to="/nodes" search={{ topic }}>
+									{topicTitle}
+								</Link>
+							</dd>
 						</div>
 						{node.ports && (
 							<>
@@ -328,7 +381,10 @@ function NodePage() {
 						)}
 						<div>
 							<dt>Options</dt>
-							<dd>{node.fields.length || "None"}</dd>
+							<dd>
+								{node.fields.length ||
+									(pkg ? "Shown in the editor after install" : "None")}
+							</dd>
 						</div>
 						{pkg && (
 							<div>
@@ -343,30 +399,13 @@ function NodePage() {
 			</main>
 
 			{related.length > 0 && (
-				<section className="page related" aria-labelledby="more">
-					<h2 id="more">
-						{pkg ? `More in ${pkg.label}` : `More ${group.toLowerCase()} nodes`}
-					</h2>
-					<div className="node-cards">
-						{related.map((n) => (
-							<Link
-								key={n.type}
-								to="/nodes/$slug"
-								params={{ slug: slugOf(n) }}
-								className="node-card"
-							>
-								<NodeTile node={n} />
-								<span>
-									<b>{n.label}</b>
-									<small>{n.description}</small>
-								</span>
-							</Link>
-						))}
-					</div>
+				<section className="page wide related" aria-labelledby="more">
+					<h2 id="more">{relatedTitle}</h2>
+					<Grid list={related} />
 				</section>
 			)}
 
-			<div className="page">
+			<div className="page wide">
 				<SiteFooter />
 			</div>
 		</>

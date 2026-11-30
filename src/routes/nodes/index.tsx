@@ -1,26 +1,32 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight, Search } from "lucide-react";
-import { useState } from "react";
-import { NodeIconOnly, NodeTile } from "#/components/NodeTile";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Search, X } from "lucide-react";
+import { MotionConfig, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { Grid } from "#/components/NodeCard";
 import { SiteFooter, SubHero } from "#/components/Site";
 import {
-	allNodes,
-	GROUPS,
-	groupOf,
-	type NodeEntry,
-	nodes,
-	packageCategories,
-	packages,
-	slugOf,
-} from "#/lib/nodes";
+	coreItems,
+	type Item,
+	items,
+	TOPICS,
+	type Topic,
+	titleOf,
+} from "#/lib/catalog";
+import { GROUPS, nodes, packages } from "#/lib/nodes";
 import { breadcrumbJsonLd, jsonLd, seoHead } from "#/lib/seo";
 import { NODES_REPO } from "#/lib/site";
 
+type CatalogSearch = { q?: string; topic?: string };
+
 export const Route = createFileRoute("/nodes/")({
+	validateSearch: (s: Record<string, unknown>): CatalogSearch => ({
+		q: typeof s.q === "string" && s.q ? s.q : undefined,
+		topic: typeof s.topic === "string" && s.topic ? s.topic : undefined,
+	}),
 	head: () => ({
 		...seoHead({
 			title: "Nodes | zerodot",
-			description: `${nodes.length} built-in zerodot nodes, and ${packages.length} add-on packages to install when you need them.`,
+			description: `${nodes.length + packages.length} zerodot nodes. ${nodes.length} are built in. Install the others from the editor in one click.`,
 			path: "/nodes",
 		}),
 		scripts: [
@@ -35,249 +41,309 @@ export const Route = createFileRoute("/nodes/")({
 	component: NodesPage,
 });
 
-type Filter = string;
+const coreIds: string[] = GROUPS.map((g) => g.id);
 
-const packageFilter = (name: string) => `pkg:${name}`;
-
-const GROUP_NOTES: Record<string, string> = {
-	trigger: "Start a workflow.",
-	logic: "Branch on a condition.",
-	flow: "Control what runs next.",
-	data: "Change and move item data.",
-	file: "Read and write files.",
-	table: "Work with rows.",
-	other: "Everything else built in.",
-};
-
-type SideItem = { id: Filter; title: string; count: number };
-
-const categoryFilter = (id: string) => `cat:${id}`;
-
-const BUILT_IN: SideItem[] = [
-	...GROUPS.map((g) => ({
-		id: g.id as Filter,
-		title: g.title as string,
-		count: allNodes.filter((n) => !n.pkg && groupOf(n) === g.id).length,
-	})),
-];
-
-const ADD_ONS: SideItem[] = [
+/** The sidebar: the steps every workflow uses, then the services nodes connect to. */
+const SIDEBAR: { title: string; topics: Topic[] }[] = [
 	{
-		id: "addons",
-		title: "All add-ons",
-		count: allNodes.filter((n) => n.pkg).length,
+		title: "Steps",
+		topics: TOPICS.filter((t) => t.id !== "other" && coreIds.includes(t.id)),
 	},
-	...packageCategories
-		.map((c) => ({
-			id: categoryFilter(c.id),
-			title: c.label,
-			count: allNodes.filter((n) => n.pkg?.categories.includes(c.id)).length,
-		}))
-		.filter((c) => c.count > 0),
+	{
+		title: "Services",
+		topics: TOPICS.filter((t) => t.id === "other" || !coreIds.includes(t.id)),
+	},
 ];
 
-const SIDEBAR: { title?: string; items: SideItem[] }[] = [
-	{ items: [{ id: "all", title: "All nodes", count: allNodes.length }] },
-	{ title: "Built-in", items: BUILT_IN },
-	{ title: "Add-ons", items: ADD_ONS },
-];
-
-const categoryLabels = (n: NodeEntry) =>
-	(n.pkg?.categories ?? [])
-		.map((id) => packageCategories.find((c) => c.id === id)?.label ?? "")
-		.join(" ");
-
-function NodeCard({ node }: { node: NodeEntry }) {
-	return (
-		<Link
-			to="/nodes/$slug"
-			params={{ slug: slugOf(node) }}
-			className="node-card"
-		>
-			<NodeTile node={node} />
-			<span>
-				<b>
-					{node.label}
-					{node.pkg && <em>Add-on</em>}
-				</b>
-				<small>{node.description}</small>
-			</span>
-		</Link>
-	);
+/** Higher is a better match. 0 is no match. */
+function score(item: Item, needle: string) {
+	if (!needle) return 1;
+	const label = item.label.toLowerCase();
+	if (label === needle) return 4;
+	if (label.startsWith(needle)) return 3;
+	if (label.includes(needle)) return 2;
+	return needle.split(/\s+/).every((w) => item.text.includes(w)) ? 1 : 0;
 }
 
-function AddonRow({ node }: { node: NodeEntry }) {
+function search(needle: string, topic: string | undefined) {
+	return items
+		.filter((i) => !topic || i.topics.includes(topic))
+		.map((i) => ({ i, s: score(i, needle) }))
+		.filter((r) => r.s > 0)
+		.sort((a, b) => b.s - a.s || a.i.label.localeCompare(b.i.label))
+		.map((r) => r.i);
+}
+
+/** Nodes most workflows start with. */
+const START_HERE = [
+	"trigger.webhook",
+	"trigger.cron",
+	"http.request",
+	"logic.if",
+	"code.js",
+	"@zerodot/ai-agent",
+	"@zerodot/slack",
+	"@zerodot/postgres",
+	"@zerodot/google-sheets",
+]
+	.map((key) => items.find((i) => i.key === key))
+	.filter((i): i is Item => i !== undefined);
+
+function SideItem({
+	title,
+	count,
+	active,
+	onClick,
+}: {
+	title: string;
+	count: number;
+	active: boolean;
+	onClick: () => void;
+}) {
 	return (
-		<Link
-			to="/nodes/$slug"
-			params={{ slug: slugOf(node) }}
-			className="node-row"
+		<button
+			type="button"
+			className="side-item"
+			aria-pressed={active}
+			onClick={onClick}
 		>
-			<span className="row-icon">
-				<NodeIconOnly node={node} />
-			</span>
-			<span className="row-main">
-				<b>{node.label}</b>
-				<small>{node.description}</small>
-			</span>
-			<code>{node.type}</code>
-			<ChevronRight aria-hidden strokeWidth={1.5} />
-		</Link>
+			{active && (
+				<motion.span
+					layoutId="side-active"
+					className="side-pill"
+					transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+				/>
+			)}
+			<span>{title}</span>
+			<span>{count}</span>
+		</button>
 	);
 }
 
 function NodesPage() {
-	const [query, setQuery] = useState("");
-	const [filter, setFilter] = useState<Filter>("all");
+	const params = Route.useSearch();
+	const navigate = useNavigate({ from: Route.fullPath });
+	const [query, setQuery] = useState(params.q ?? "");
+	const topic = TOPICS.some((t) => t.id === params.topic)
+		? params.topic
+		: undefined;
+	const inputRef = useRef<HTMLInputElement>(null);
+	const resultsRef = useRef<HTMLDivElement>(null);
 
-	const needle = query.trim().toLowerCase();
-	const matches = (n: NodeEntry) =>
-		!needle ||
-		`${n.label} ${n.description} ${n.type} ${n.pkg?.label ?? ""} ${categoryLabels(n)}`
-			.toLowerCase()
-			.includes(needle);
+	/* Keep the search text in the URL, so a link shows the same results. */
+	useEffect(() => {
+		const q = query.trim() || undefined;
+		if (q === params.q) return;
+		navigate({
+			search: (prev) => ({ ...prev, q }),
+			replace: true,
+			resetScroll: false,
+		});
+	}, [query, params.q, navigate]);
 
-	const matchesFilter = (n: NodeEntry) => {
-		if (filter === "all") return true;
-		if (filter === "addons") return Boolean(n.pkg);
-		if (filter.startsWith("cat:"))
-			return Boolean(n.pkg?.categories.includes(filter.slice(4)));
-		return !n.pkg && groupOf(n) === filter;
+	/* Press "/" to go to the search field. */
+	useEffect(() => {
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+			const t = e.target as HTMLElement | null;
+			if (t?.closest("input, textarea, [contenteditable='true']")) return;
+			e.preventDefault();
+			inputRef.current?.focus();
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, []);
+
+	const setTopic = (id: string | undefined) => {
+		navigate({
+			search: (prev) => ({ ...prev, topic: id }),
+			replace: true,
+			resetScroll: false,
+		});
+		/* If the results start above the screen, go back to their top. */
+		const el = resultsRef.current;
+		if (el && el.getBoundingClientRect().top < 0) {
+			const top = el.getBoundingClientRect().top + window.scrollY - 24;
+			window.scrollTo({ top, behavior: "instant" });
+		}
 	};
 
-	const sections = [
-		...GROUPS.map((g) => ({
-			id: g.id as Filter,
-			kind: "core" as const,
-			title: g.title as string,
-			note: GROUP_NOTES[g.id],
-			meta: undefined as string | undefined,
-			items: allNodes.filter(
-				(n) => !n.pkg && groupOf(n) === g.id && matches(n) && matchesFilter(n),
-			),
-		})),
-		...packages.map((p) => ({
-			id: packageFilter(p.name),
-			kind: "package" as const,
-			title: p.label,
-			note: p.summary,
-			meta: `v${p.version}`,
-			items: allNodes.filter(
-				(n) => n.pkg?.name === p.name && matches(n) && matchesFilter(n),
-			),
-		})),
-	].filter((s) => s.items.length > 0);
+	const needle = query.trim().toLowerCase();
+	const results = search(needle, topic);
+	const elsewhere = topic && needle ? search(needle, undefined).length : 0;
+
+	/* "All" with no search shows each node once, in the section of its first topic. */
+	const browse = !needle && !topic;
+	const sections = browse
+		? TOPICS.map((t) => ({
+				...t,
+				list: items.filter((i) => i.topics[0] === t.id),
+			})).filter((s) => s.list.length > 0)
+		: [];
+
+	const activeTitle = topic ? titleOf(topic) : undefined;
 
 	return (
 		<>
-			<SubHero>
+			<SubHero wide>
 				<header className="sub-head">
-					<p className="eyebrow">Nodes</p>
 					<h1>Every step you can use.</h1>
 					<p>
-						A workflow is a list of steps. Each step is called a node.{" "}
-						{nodes.length} nodes are built in. {packages.length} add-ons give
-						you more when you need them.
+						A workflow is a list of steps. Each step is a node. {items.length}{" "}
+						nodes are ready: {coreItems.length} are built in, and you install
+						the others from the editor in one click.
 					</p>
 					<div className="finder">
 						<label className="search-pill">
 							<Search aria-hidden strokeWidth={2} />
 							<span className="sr-only">Search nodes</span>
 							<input
+								ref={inputRef}
 								type="search"
-								placeholder="Search nodes, for example Postgres"
+								placeholder="Search, for example Postgres or Slack"
 								value={query}
 								onChange={(e) => setQuery(e.target.value)}
+								onKeyDown={(e) => {
+									if (e.key === "Escape" && query) {
+										e.preventDefault();
+										setQuery("");
+									}
+								}}
 								autoComplete="off"
 								spellCheck={false}
 							/>
+							{query ? (
+								<button
+									type="button"
+									className="search-clear"
+									aria-label="Clear search"
+									onClick={() => {
+										setQuery("");
+										inputRef.current?.focus();
+									}}
+								>
+									<X aria-hidden strokeWidth={2} />
+								</button>
+							) : (
+								<kbd aria-hidden>/</kbd>
+							)}
 						</label>
 					</div>
 				</header>
 			</SubHero>
 
-			<main className="page node-index">
-				<div className="node-layout">
-					<aside className="node-sidebar" aria-label="Browse nodes">
-						{SIDEBAR.map((block) => (
-							<div className="side-block" key={block.title ?? "all"}>
-								{block.title && <h2>{block.title}</h2>}
-								<div className="side-list">
-									{block.items.map((item) => (
-										<button
-											key={item.id}
-											type="button"
-											className="side-item"
-											aria-pressed={filter === item.id}
-											onClick={() => setFilter(item.id)}
-										>
-											<span>{item.title}</span>
-											<span>{item.count}</span>
-										</button>
-									))}
-								</div>
+			<MotionConfig reducedMotion="user">
+				<main className="page wide cat">
+					<div className="cat-layout">
+						<aside className="cat-side" aria-label="Topics">
+							<div className="cat-side-list">
+								<SideItem
+									title="All nodes"
+									count={items.length}
+									active={!topic}
+									onClick={() => setTopic(undefined)}
+								/>
+								{SIDEBAR.map((g) => (
+									<div className="side-group" key={g.title}>
+										<h2>{g.title}</h2>
+										{g.topics.map((t) => (
+											<SideItem
+												key={t.id}
+												title={t.title}
+												count={t.count}
+												active={topic === t.id}
+												onClick={() =>
+													setTopic(topic === t.id ? undefined : t.id)
+												}
+											/>
+										))}
+									</div>
+								))}
 							</div>
-						))}
-					</aside>
+						</aside>
 
-					<div className="node-results">
-						{sections.length === 0 && (
-							<div className="empty-box">
-								<b>No nodes found.</b>
-								<p>Try a shorter search, or clear the filter.</p>
-							</div>
-						)}
+						<div className="cat-results" ref={resultsRef}>
+							<p className="cat-status" aria-live="polite">
+								{browse
+									? ""
+									: `${results.length} ${results.length === 1 ? "node" : "nodes"}${
+											needle ? ` for “${query.trim()}”` : ""
+										}${activeTitle ? ` in ${activeTitle}` : ""}`}
+							</p>
 
-						{sections.map((s) => (
-							<section
-								className={`catalog-section catalog-${s.kind}`}
-								key={`${s.id}-${s.title}`}
-								aria-labelledby={`section-${s.id}`}
-							>
-								<header>
-									<div>
-										<h2 id={`section-${s.id}`}>
-											{s.title}
-											<span>{s.items.length}</span>
+							{browse && (
+								<section className="cat-section" aria-labelledby="topic-start">
+									<h2 id="topic-start">Start here</h2>
+									<Grid list={START_HERE} />
+								</section>
+							)}
+
+							{browse &&
+								sections.map((s) => (
+									<section
+										className="cat-section"
+										key={s.id}
+										aria-labelledby={`topic-${s.id}`}
+									>
+										<h2 id={`topic-${s.id}`}>
+											{s.title} <span>{s.list.length}</span>
 										</h2>
-										<p>{s.note}</p>
-									</div>
-									{s.meta && (
-										<div className="section-meta">
-											<code>{s.meta}</code>
-										</div>
-									)}
-								</header>
-								{s.kind === "core" ? (
-									<div className="node-cards">
-										{s.items.map((n) => (
-											<NodeCard key={n.type} node={n} />
-										))}
-									</div>
-								) : (
-									<div className="node-rows">
-										{s.items.map((n) => (
-											<AddonRow key={n.type} node={n} />
-										))}
-									</div>
-								)}
-							</section>
-						))}
-					</div>
-				</div>
+										<Grid list={s.list} />
+									</section>
+								))}
 
-				<div className="callout">
-					<div>
-						<b>Want to read the code of a node?</b>
-						<p>Each add-on lives in the zerodot-nodes repository.</p>
-					</div>
-					<a className="btn btn-dark btn-pill" href={NODES_REPO}>
-						Open zerodot-nodes
-					</a>
-				</div>
-			</main>
+							{!browse && results.length > 0 && <Grid list={results} />}
 
-			<div className="page">
+							{!browse && results.length === 0 && (
+								<div className="cat-empty">
+									<b>No nodes found.</b>
+									<p>
+										{elsewhere > 0
+											? `${elsewhere} ${elsewhere === 1 ? "node matches" : "nodes match"} in other topics.`
+											: "Try a shorter word, or the name of the app."}
+									</p>
+									<div>
+										{elsewhere > 0 ? (
+											<button
+												type="button"
+												className="btn btn-dark btn-pill"
+												onClick={() => setTopic(undefined)}
+											>
+												Search all topics
+											</button>
+										) : (
+											<button
+												type="button"
+												className="btn btn-dark btn-pill"
+												onClick={() => {
+													setQuery("");
+													setTopic(undefined);
+												}}
+											>
+												Show all nodes
+											</button>
+										)}
+									</div>
+								</div>
+							)}
+						</div>
+					</div>
+
+					<div className="callout">
+						<div>
+							<b>Want to read the code of a node?</b>
+							<p>
+								The nodes that you install live in the zerodot-nodes repository.
+							</p>
+						</div>
+						<a className="btn btn-dark btn-pill" href={NODES_REPO}>
+							Open zerodot-nodes
+						</a>
+					</div>
+				</main>
+			</MotionConfig>
+
+			<div className="page wide">
 				<SiteFooter />
 			</div>
 		</>

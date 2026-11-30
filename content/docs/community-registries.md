@@ -55,7 +55,8 @@ To change the version:
 1. Open **System** > **Nodes**.
 2. Open the package.
 3. Pick a version.
-4. Click **Update** or **Downgrade**.
+4. For a community package, read the warning. Then select **I trust the author of this version, and I accept the risk for this instance.**
+5. Click **Update** or **Downgrade**.
 
 For more about packages, see [Install node packages](./install-node-packages.md).
 

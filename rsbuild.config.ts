@@ -11,6 +11,14 @@ export default defineConfig({
     pluginReact(),
     pluginTailwindcss(),
     tanstackStart({
+      // GitHub Pages serves /404.html for each unknown path.
+      pages: [
+        {
+          path: '/404',
+          prerender: { outputPath: '/404.html' },
+          sitemap: { exclude: true },
+        },
+      ],
       prerender: {
         enabled: true,
         crawlLinks: true,

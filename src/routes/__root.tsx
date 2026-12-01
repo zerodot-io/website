@@ -1,5 +1,6 @@
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 
+import { NotFound } from "../components/NotFound";
 import {
 	DEFAULT_DESCRIPTION,
 	DEFAULT_TITLE,
@@ -76,6 +77,7 @@ gtag('js', new Date());`,
 		],
 	}),
 	shellComponent: RootDocument,
+	notFoundComponent: NotFound,
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {

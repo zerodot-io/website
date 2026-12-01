@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as R404RouteImport } from './routes/404'
 import { Route as BenchmarkRouteImport } from './routes/benchmark'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as AlternativesIndexRouteImport } from './routes/alternatives/index'
@@ -22,6 +23,11 @@ import { Route as NodesSlugRouteImport } from './routes/nodes/$slug'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R404Route = R404RouteImport.update({
+  id: '/404',
+  path: '/404',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BenchmarkRoute = BenchmarkRouteImport.update({
@@ -67,6 +73,7 @@ const NodesSlugRoute = NodesSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/404': typeof R404Route
   '/benchmark': typeof BenchmarkRoute
   '/pricing': typeof PricingRoute
   '/alternatives/$slug': typeof AlternativesSlugRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/404': typeof R404Route
   '/benchmark': typeof BenchmarkRoute
   '/pricing': typeof PricingRoute
   '/alternatives/$slug': typeof AlternativesSlugRoute
@@ -90,6 +98,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/404': typeof R404Route
   '/benchmark': typeof BenchmarkRoute
   '/pricing': typeof PricingRoute
   '/alternatives/$slug': typeof AlternativesSlugRoute
@@ -103,6 +112,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/404'
     | '/benchmark'
     | '/pricing'
     | '/alternatives/$slug'
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/404'
     | '/benchmark'
     | '/pricing'
     | '/alternatives/$slug'
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/404'
     | '/benchmark'
     | '/pricing'
     | '/alternatives/$slug'
@@ -137,6 +149,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  R404Route: typeof R404Route
   BenchmarkRoute: typeof BenchmarkRoute
   PricingRoute: typeof PricingRoute
   AlternativesSlugRoute: typeof AlternativesSlugRoute
@@ -154,6 +167,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/404': {
+      id: '/404'
+      path: '/404'
+      fullPath: '/404'
+      preLoaderRoute: typeof R404RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/benchmark': {
@@ -217,6 +237,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  R404Route: R404Route,
   BenchmarkRoute: BenchmarkRoute,
   PricingRoute: PricingRoute,
   AlternativesSlugRoute: AlternativesSlugRoute,

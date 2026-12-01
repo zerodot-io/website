@@ -36,7 +36,7 @@ const stateOf = (stage: number, ranAt: number): StepState =>
 
 type Port = { name?: string; y: number };
 
-type NodeSpec = {
+export type NodeSpec = {
 	id: string;
 	x: number;
 	y: number;
@@ -134,7 +134,7 @@ const COUNTS = [
 	{ id: "e4", x: 464, y: 66, ranAt: 6 },
 ];
 
-function CanvasNode({ node, stage }: { node: NodeSpec; stage: number }) {
+export function CanvasNode({ node, stage }: { node: NodeSpec; stage: number }) {
 	const Icon = node.icon;
 	return (
 		<div className="rf-node" style={{ left: node.x, top: node.y }}>

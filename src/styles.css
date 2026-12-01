@@ -297,6 +297,25 @@ code,
   }
 }
 
+/* 404: a smaller diagram, with the stop node in red */
+.canvas.lost {
+  margin-bottom: 72px;
+}
+
+.canvas.lost .canvas-inner {
+  width: 496px;
+}
+
+.canvas.lost .rf-node:last-child .rf-box {
+  border-color: var(--color-red-500);
+}
+
+@media (max-width: 720px) {
+  .canvas.lost .canvas-inner {
+    zoom: 0.64;
+  }
+}
+
 .canvas-inner > svg {
   position: absolute;
   inset: 0;

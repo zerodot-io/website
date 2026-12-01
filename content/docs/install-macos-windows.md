@@ -165,6 +165,7 @@ With `-Domain` and no `-Proxy`, the script asks: Cloudflare Tunnel or none. With
 | `-Set KEY=VALUE`           | Write one setting to `.env`. For more settings, use `-EnvFile`.                     |
 | `-EnvFile FILE`            | Write each `KEY=VALUE` line of the file to `.env`.                                 |
 | `-Uninstall`               | Stop and remove the containers. The folder and the data stay.                      |
+| `-Purge`                   | With `-Uninstall`: also remove the data volumes and the folder. **You cannot undo this.** A copy of `.env` stays in your home folder. |
 
 These options work as the same options of `install.sh`. See [Customize the install](./installer-options.md#customize-the-install). On an update, the options that you do not give again keep their value.
 
@@ -184,7 +185,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Port 8080 -AdminEmail me
 
 ### Git Bash, MSYS2, Cygwin and WSL
 
-If you run `install.sh` from Git Bash, MSYS2 or Cygwin, it starts `install.ps1` for you. It gives these options to `install.ps1`: the domain, `--check`, `--update`, `--yes`, `--name`, `--dir`, `--proxy`, `--port`, `--bind`, `--version`, `--image`, `--admin-email`, `--disable-signup`, `--enable-signup`, `--trusted-origins`, `--set`, `--env-file` and `--uninstall`. Other options stop the script.
+If you run `install.sh` from Git Bash, MSYS2 or Cygwin, it starts `install.ps1` for you. It gives these options to `install.ps1`: the domain, `--check`, `--update`, `--yes`, `--name`, `--dir`, `--proxy`, `--port`, `--bind`, `--version`, `--image`, `--admin-email`, `--disable-signup`, `--enable-signup`, `--trusted-origins`, `--set`, `--env-file`, `--uninstall` and `--purge`. Other options stop the script.
 
 WSL is Linux. In WSL, `install.sh` works as on a Linux server.
 

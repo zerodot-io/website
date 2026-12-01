@@ -148,11 +148,16 @@ To make a backup now:
 
 ### Uninstall
 
+| Option | What it does |
+| ------ | ------------ |
+| `--uninstall` | Remove the services (or the containers) and the timers of one install. Keeps the folder, `.env`, the database, the files and the proxy site. Prints the commands that remove them. |
+| `--purge` | With `--uninstall`: also remove the data, the database and user that the script made, the files and the folder. **You cannot undo this.** A copy of `.env` stays in the home folder. |
+
 ```sh
-sudo bash install.sh zerodot.example.com --uninstall
+sudo bash install.sh zerodot.example.com --uninstall --purge
 ```
 
-The script stops the services (or the containers) and removes them and the timers. It keeps the folder, `.env`, the database, the files and the proxy site. It prints the commands that remove them.
+For what stays and what goes, see [Uninstall](./install.md#uninstall).
 
 ## Environment variables
 

@@ -190,6 +190,7 @@ When the script finds an install and you give no domain, it asks:
 
 - **Update an install that exists.**
 - **Set up another instance.**
+- **Uninstall an install.** See [Uninstall](#uninstall).
 
 To skip the question, add `--update`. If the server has more than one install, also give the domain.
 
@@ -224,11 +225,24 @@ Linux uses systemd timers. macOS uses launchd. For the backup folder and other d
 
 ## Uninstall
 
+Run the script and pick **Uninstall an install**, or give the option:
+
 ```sh
 sudo bash install.sh zerodot.example.com --uninstall
 ```
 
-The script stops and removes the services (or the containers) and the timers. It keeps the folder, `.env`, the database, the files and the proxy site. It prints the commands that remove them.
+With more than one install on the server, the script lists them and you pick one. There is no default. With `--yes`, give the domain of the install. The script removes only that instance. The other instances do not change.
+
+The script asks what to remove. Then you type the name of the instance to continue.
+
+- **The services only** (the default): the script stops and removes the services (or the containers) and the timers. It keeps the folder, `.env`, the database, the files and the proxy site, so you can install again later. It prints the commands that remove the rest.
+- **Everything** (`--purge`): the script also removes the Docker volumes, the Postgres database and user that it made, `/var/lib/NAME`, the system user, the `--data-dir` folder, the nginx site that it wrote, and the install folder. **You cannot undo this.** A copy of `.env` stays in your home folder, as `NAME.env.removed-DATE`.
+
+```sh
+sudo bash install.sh zerodot.example.com --uninstall --purge
+```
+
+These items always stay: a database that you gave with `DATABASE_URL`, the keys in a Valkey outside Docker, the Caddy block (remove it by hand), the public hostname in Cloudflare, and the backups.
 
 ## More than one instance
 

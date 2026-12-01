@@ -3658,6 +3658,10 @@ code.meta-chip {
   vertical-align: top;
 }
 
+.prose td:first-child code {
+  white-space: nowrap;
+}
+
 .prose th {
   color: var(--color-ink);
   font-weight: 600;

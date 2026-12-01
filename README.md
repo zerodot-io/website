@@ -49,11 +49,12 @@ This runs Biome for lint and format.
 
 ## Data
 
-Two scripts refresh the data files in `src/data`:
+These scripts refresh the data files in `src/data`:
 
 - `bun run sync:catalog` refreshes `catalog.json` from the [zerodot-nodes](https://github.com/zerodot-io/zerodot-nodes) repo.
 - `bun run sync:node-docs` refreshes `node-docs.json` from the package READMEs in the same repo. Node pages use it for their "How it works" sections.
 - `bun run sync:docs [path]` builds `docs.json` from the markdown docs of the zerodot repo. The default path is `../zerodot`.
+- `bun run sync:api-docs [path]` writes the API endpoint pages (`content/docs/api-*.md`) from the route table of the zerodot repo. The zerodot repo must have its packages installed. Run `sync:docs` after it. `api.md` and `api-run-workflows.md` are written by hand.
 
 ## Pricing page
 

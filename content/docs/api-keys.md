@@ -54,7 +54,7 @@ curl -X POST "$ZERODOT_URL/api/v1/workflows/$ID/run?wait=true" \
   -d '{"input":{"name":"Ada"}}'
 ```
 
-Without `wait=true`, the answer is `202` and has the run id. A request that waits too long also returns `202`. For all routes and settings, see [API and MCP reference](./api.md).
+Without `wait=true`, the answer is `202` and has the run id. A request that waits too long also returns `202`. For all routes and settings, see [API overview](./api.md).
 
 ## A key cannot make or delete keys
 
@@ -91,6 +91,6 @@ Each key can make 600 requests each minute. To change this, set `ZERODOT_API_RAT
 
 ## Related pages
 
-- [API and MCP reference](./api.md)
+- [API overview](./api.md)
 - [Webhooks](./webhooks.md)
 - [Configuration](./configuration.md)

@@ -142,4 +142,4 @@ Both prompts then tell the agent to call `arrange_workflow` when the test passes
 | `insert_rows`    | Add rows to a table.                               |
 | `update_rows`    | Change rows in a table.                            |
 
-For the full API and MCP reference, see [API and MCP](./api.md).
+For the REST API, see [API overview](./api.md).

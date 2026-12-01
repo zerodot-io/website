@@ -16,7 +16,8 @@
     "check": "biome check",
     "sync:catalog": "node scripts/sync-catalog.mjs",
     "sync:node-docs": "node scripts/sync-node-docs.mjs",
-    "sync:docs": "node scripts/sync-docs.mjs"
+    "sync:docs": "node scripts/sync-docs.mjs",
+    "sync:api-docs": "node scripts/sync-api-docs.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

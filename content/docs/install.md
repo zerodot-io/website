@@ -25,9 +25,10 @@ A Linux server is the recommended place for production. To run Zerodot on your o
    sudo bash install.sh zerodot.example.com
    ```
 
-5. Answer the questions. Then read the plan that the script shows, and accept it.
-6. Open `https://zerodot.example.com` and sign up. The first user is the instance admin.
-7. Open **System > Instance** and turn **Public signup** off. People that you invite can still join.
+5. Pick **Recommended** or **Advanced**. With Recommended, you give only the address, and the script picks the rest. See [Recommended or Advanced](#recommended-or-advanced).
+6. Read the plan that the script shows, and accept it. The script changes nothing before you accept the plan.
+7. Open `https://zerodot.example.com` and sign up. The first user is the instance admin.
+8. Open **System > Instance** and turn **Public signup** off. People that you invite can still join.
 
 To start with signup off, give the admin email:
 
@@ -62,21 +63,35 @@ The script prints a list. Each line starts with ✔ (good), ! (warning) or ✘ (
 
 At the end, it shows the recommended mode, the proxy that it would use, and tips. If it finds a problem (✘), it exits with status 1.
 
+## Recommended or Advanced
+
+A new install starts with one question:
+
+- **Recommended** (the default): you give the address. The script picks the rest: the mode for this server, the name, the proxy, Postgres and Valkey, the extras and the port. Then it shows the plan. It changes nothing before you accept the plan.
+- **Advanced**: the script asks about each choice. Then it asks for the port, the admin emails, signup, the version, backups and automatic updates.
+
+`--recommended` or `--advanced` skips the question. `--yes` uses Recommended. In both setups, the options that you give on the command line win. For example, this command uses Recommended, but with nginx:
+
+```sh
+sudo bash install.sh zerodot.example.com --recommended --proxy nginx
+```
+
 ## Questions and answers
 
-For a new instance, the script asks these questions, in this order:
+For a new instance, the script asks these questions, in this order. With Recommended, it asks only steps 1, 2 and 10.
 
 | Step | Question                     | Flag that skips it                               |
 | ---- | ---------------------------- | ------------------------------------------------ |
-| 1    | Address: domain, sslip.io or server IP | `<domain>`, `--no-domain`, `--ip`      |
-| 2    | Name of the instance         | `--name`                                         |
-| 3    | Mode: Docker or native       | `--docker`, `--native`                           |
-| 4    | Proxy                        | `--proxy`                                        |
-| 5    | Where Postgres runs          | `--postgres`, `DATABASE_URL`                     |
-| 6    | Where Valkey runs            | `--valkey`, `VALKEY_URL`                         |
-| 7    | Extras (a checklist)         | `--swap`, `--firewall`, `--certbot` and their `--no-` forms |
-| 8    | Change more settings? (default No) | `--yes`                                    |
-| 9    | The plan: start or stop      | `--yes`                                          |
+| 1    | Setup: Recommended or Advanced | `--recommended`, `--advanced`, `--yes`         |
+| 2    | Address: domain, sslip.io or server IP | `<domain>`, `--no-domain`, `--ip`      |
+| 3    | Name of the instance         | `--name`                                         |
+| 4    | Mode: Docker or native       | `--docker`, `--native`                           |
+| 5    | Proxy                        | `--proxy`                                        |
+| 6    | Where Postgres runs          | `--postgres`, `DATABASE_URL`                     |
+| 7    | Where Valkey runs            | `--valkey`, `VALKEY_URL`                         |
+| 8    | Extras (a checklist)         | `--swap`, `--firewall`, `--certbot` and their `--no-` forms |
+| 9    | Port, admin emails, signup, version, backups, automatic updates | The options in [Customize the install](./installer-options.md#customize-the-install) |
+| 10   | The plan: start or stop      | `--yes`                                          |
 
 The menus show only the choices that fit the server. For example, the Postgres menu shows "Postgres on this server" only when the script finds Postgres 13 or newer. If you pick "Another Postgres", the script asks for the URL. See [Databases](./databases.md).
 
@@ -88,7 +103,7 @@ The Extras checklist shows only the items that apply:
 
 All three are on by default.
 
-**Change more settings?** asks for the port, the admin emails, signup, the version, backups and automatic updates. The default is No. To give these values without questions, see [Customize the install](./installer-options.md#customize-the-install).
+Advanced setup asks for the port, the admin emails, signup, the version, backups and automatic updates. To give these values without questions, see [Customize the install](./installer-options.md#customize-the-install).
 
 On a terminal, the script asks its questions in dialog screens (menus and input boxes). It uses `whiptail` for these screens. If `whiptail` is not installed, it asks plain questions.
 
@@ -96,7 +111,7 @@ On a terminal, the script asks its questions in dialog screens (menus and input 
 | ---------- | ----------------------------------------------------------------------------- |
 | (none)     | Dialog screens.                                                               |
 | `--no-tui` | Plain questions in the terminal.                                              |
-| `--yes`    | No questions. It uses the default answer for each question.                   |
+| `--yes`    | No questions. It uses Recommended and the default answer for each question.   |
 
 Without a terminal (for example in a CI job), the script also uses the default answers.
 
@@ -175,6 +190,7 @@ When the script finds an install and you give no domain, it asks:
 
 - **Update an install that exists.**
 - **Set up another instance.**
+- **Uninstall an install.** See [Uninstall](#uninstall).
 
 To skip the question, add `--update`. If the server has more than one install, also give the domain.
 
@@ -209,11 +225,24 @@ Linux uses systemd timers. macOS uses launchd. For the backup folder and other d
 
 ## Uninstall
 
+Run the script and pick **Uninstall an install**, or give the option:
+
 ```sh
 sudo bash install.sh zerodot.example.com --uninstall
 ```
 
-The script stops and removes the services (or the containers) and the timers. It keeps the folder, `.env`, the database, the files and the proxy site. It prints the commands that remove them.
+With more than one install on the server, the script lists them and you pick one. There is no default. With `--yes`, give the domain of the install. The script removes only that instance. The other instances do not change.
+
+The script asks what to remove. Then you type the name of the instance to continue.
+
+- **The services only** (the default): the script stops and removes the services (or the containers) and the timers. It keeps the folder, `.env`, the database, the files and the proxy site, so you can install again later. It prints the commands that remove the rest.
+- **Everything** (`--purge`): the script also removes the Docker volumes, the Postgres database and user that it made, `/var/lib/NAME`, the system user, the `--data-dir` folder, the nginx site that it wrote, and the install folder. **You cannot undo this.** A copy of `.env` stays in your home folder, as `NAME.env.removed-DATE`.
+
+```sh
+sudo bash install.sh zerodot.example.com --uninstall --purge
+```
+
+These items always stay: a database that you gave with `DATABASE_URL`, the keys in a Valkey outside Docker, the Caddy block (remove it by hand), the public hostname in Cloudflare, and the backups.
 
 ## More than one instance
 

@@ -40,7 +40,9 @@ sudo bash install.sh [domain] [options]
 | `--firewall`, `--no-firewall`| Open ports 80 and 443 in ufw or firewalld (Caddy and nginx only). Default: yes.                                |
 | `--certbot`, `--no-certbot`  | nginx: get a certificate from Let's Encrypt. Default: yes.                                                     |
 | `--check`                    | Look at the server and show what would happen. Changes nothing. Does not need `root`.                          |
-| `-y`, `--yes`                | Ask nothing. Use the default answers.                                                                          |
+| `--recommended`              | New install: ask only the address. The script picks the rest. Skips the setup question.                        |
+| `--advanced`                 | New install: ask about each choice: mode, proxy, database, port, admins and more. Skips the setup question.    |
+| `-y`, `--yes`                | Ask nothing. Use Recommended and the default answers.                                                          |
 | `--allow-host-changes`       | With `--yes`: let the script change shared settings. See [What the installer does not change](./installer-safety.md#shared-services). |
 | `--no-tui`                   | Ask plain questions, not dialog screens.                                                                       |
 | `-h`, `--help`               | Show the help text.                                                                                            |
@@ -51,7 +53,9 @@ sudo bash install.sh [domain] [options]
 
 Each option below has a default. Give only the ones that you need. On an update, the options that you do not give again keep their value.
 
-On a new install without `--yes`, the script also asks **Change more settings?** No is the default. Yes asks for the port, the admin emails, signup, the version, backups and automatic updates.
+A new install starts with one question: **Recommended** (the default) or **Advanced**. With Recommended, you give the address, and the script picks the rest. It shows the plan before it changes anything. With Advanced, the script asks about each choice, then for the port, the admin emails, signup, the version, backups and automatic updates. See [Recommended or Advanced](./install.md#recommended-or-advanced).
+
+In both setups, the options that you give on the command line win.
 
 ### Port and network
 
@@ -144,11 +148,16 @@ To make a backup now:
 
 ### Uninstall
 
+| Option | What it does |
+| ------ | ------------ |
+| `--uninstall` | Remove the services (or the containers) and the timers of one install. Keeps the folder, `.env`, the database, the files and the proxy site. Prints the commands that remove them. |
+| `--purge` | With `--uninstall`: also remove the data, the database and user that the script made, the files and the folder. **You cannot undo this.** A copy of `.env` stays in the home folder. |
+
 ```sh
-sudo bash install.sh zerodot.example.com --uninstall
+sudo bash install.sh zerodot.example.com --uninstall --purge
 ```
 
-The script stops the services (or the containers) and removes them and the timers. It keeps the folder, `.env`, the database, the files and the proxy site. It prints the commands that remove them.
+For what stays and what goes, see [Uninstall](./install.md#uninstall).
 
 ## Environment variables
 

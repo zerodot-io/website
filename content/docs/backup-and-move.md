@@ -11,6 +11,18 @@ Also keep the blob folder if you use one (files and large node outputs). Docker 
 
 The Valkey queue holds jobs that wait or run now. You do not need to back it up.
 
+## Automatic backups
+
+The install script can back up the database and `.env` each day or each week:
+
+```sh
+sudo bash install.sh zerodot.example.com --backup daily
+```
+
+The backups go to `/var/backups/NAME` (macOS: `~/NAME-backups`). The script keeps the newest 14. To change this, use `--backup-dir PATH` and `--backup-keep N`. To make a backup now, run `sudo /usr/local/sbin/NAME-backup` (macOS: `~/.zerodot/NAME-backup.sh`). See [Backups and automatic updates](./installer-options.md#backups-and-automatic-updates).
+
+The automatic backup does not include the blobs. Back them up as shown below.
+
 ## Back up the database
 
 Docker mode, Postgres container:

@@ -68,7 +68,7 @@ In the **Members** section, an owner or an admin can change the role of a member
 
 ## Public sign-up
 
-An instance admin can turn off **Public signup** in **System > Instance**. When it is off, only invited people can create an account. To lock it off, set this variable in `.env`:
+An instance admin can turn off **Public signup** in **System > Instance**. When it is off, only invited people and the emails in `ZERODOT_ADMIN_EMAILS` can create an account. To lock it off, set this variable in `.env`:
 
 ```
 ZERODOT_SIGNUP_DISABLED=true

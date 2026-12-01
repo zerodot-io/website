@@ -47,6 +47,109 @@ sudo bash install.sh [domain] [options]
 
 `--postgres` and `--valkey` take `docker` or `host`. `docker` is for Docker mode only: with `--native`, the script stops. For another server, set `DATABASE_URL` or `VALKEY_URL`, or pick "Another Postgres" in the menu.
 
+## Customize the install
+
+Each option below has a default. Give only the ones that you need. On an update, the options that you do not give again keep their value.
+
+On a new install without `--yes`, the script also asks **Change more settings?** No is the default. Yes asks for the port, the admin emails, signup, the version, backups and automatic updates.
+
+### Port and network
+
+```sh
+sudo bash install.sh zerodot.example.com --port 8080
+```
+
+| Option | What it does |
+| ------ | ------------ |
+| `--port N` | The port of the app on the server. Docker mode: the proxy container. Native mode: the web service. Default: the first free port from 3000. `ZERODOT_PORT` does the same. |
+| `--api-port N`, `--worker-port N`, `--sandbox-port N` | Native mode only: the ports of the other services. Default: the first free port. |
+| `--bind ADDR` | The IPv4 address that the port listens on. Default `127.0.0.1`: only a proxy on the server can reach it. `0.0.0.0` opens it to all networks, for example a LAN without a proxy. That is plain HTTP. |
+
+When an update changes the port, the script also changes the upstream in the Caddy or nginx site that it made. With a Cloudflare Tunnel on the server or your own proxy, the script tells you the new upstream.
+
+### Version
+
+| Option | What it does |
+| ------ | ------------ |
+| `--version V` | Install this release, for example `0.2.25`. The script uses the git tag and the image tag of that release. Updates stay on it until you give another version. `--version latest` follows the newest release again. This is the default. |
+| `--image REPO` | The Docker image without the tag, for a mirror. Default: `ghcr.io/zerodot-io/zerodot`. Sets `ZERODOT_IMAGE`. |
+
+### Users and signup
+
+```sh
+sudo bash install.sh zerodot.example.com --admin-email me@example.com --disable-signup
+```
+
+| Option | What it does |
+| ------ | ------------ |
+| `--admin-email LIST` | The instance admins, comma separated. Sets `ZERODOT_ADMIN_EMAILS`. These emails can sign up when signup is off. |
+| `--disable-signup` | No public signup. Sets `ZERODOT_SIGNUP_DISABLED=true`. The admin emails and invited people can still sign up, so the server is never open to strangers. A new install needs `--admin-email` with it. |
+| `--enable-signup` | Public signup on again. This is the default. |
+| `--trusted-origins LIST` | More origins that can sign in, comma separated. Sets `ZERODOT_TRUSTED_ORIGINS`. |
+
+### Resources and data
+
+| Option | Setting | Default |
+| ------ | ------- | ------- |
+| `--concurrency N` | `ZERODOT_WORKER_CONCURRENCY`: runs at the same time in each worker | 20 |
+| `--workers N` (Docker mode) | `WORKER_REPLICAS` | 1 |
+| `--sandboxes N` (Docker mode) | `SANDBOX_REPLICAS` | 1 |
+| `--run-retention DAYS` | `ZERODOT_RUN_RETENTION_DAYS` | 30 |
+| `--stats-retention DAYS` | `ZERODOT_STATS_RETENTION_DAYS` | 365 |
+
+`--data-dir PATH` keeps the files and the installed node packages in `PATH/blobs` and `PATH/nodes`, for example on a mounted disk. Docker mode uses these folders in place of the volumes. Native mode default: `/var/lib/NAME`. Use it for a new install only: the script does not move data. Native mode cannot use a folder in `/home` or `/root`.
+
+### Features
+
+| Option | What it does |
+| ------ | ------------ |
+| `--no-update-check` | Do not look for new releases. |
+| `--no-feedback-widget` | No feedback button in the app. |
+| `--no-admin-ui` | No System page. |
+| `--community-nodes` | Allow node packages from community registries. See [Add a community registry](./community-registries.md). |
+| `--npm-registry URL` | An npm registry for node packages, for example a mirror. |
+| `--enable-execute-command` | Workflows can run shell commands. **Dangerous.** Use it only when you trust every user. |
+
+### Any other setting
+
+```sh
+sudo bash install.sh zerodot.example.com --set ZERODOT_TABLE_MAX_ROWS=500000 --env-file my-settings.env
+```
+
+- `--set KEY=VALUE` writes one key to `.env`. Give it again for more keys.
+- `--env-file FILE` writes each `KEY=VALUE` line of a file to `.env`.
+
+For the keys, see [Configuration](./configuration.md) or `.env.example` in the code. The script manages some keys itself: the secrets, `ZERODOT_BASE_URL`, `DATABASE_URL` and the passwords. You cannot set these keys with `--set` or `--env-file`.
+
+### Backups and automatic updates
+
+```sh
+sudo bash install.sh zerodot.example.com --backup daily --auto-update weekly
+```
+
+| Option | What it does |
+| ------ | ------------ |
+| `--backup daily\|weekly\|off` | Back up the database (`pg_dump`, gzip) and a copy of `.env` at about 03:00. Default: `off`. |
+| `--backup-dir PATH` | The folder for the backups. Default: `/var/backups/NAME` (macOS: `~/NAME-backups`). |
+| `--backup-keep N` | Keep the newest N backups. Default: 14. |
+| `--auto-update daily\|weekly\|off` | Run the script with `--update --yes` at about 04:00. A fixed `--version` stays. Default: `off`. |
+| `--acme-email EMAIL` | Email for Let's Encrypt (`--proxy nginx`). Same as `CERTBOT_EMAIL`. |
+
+Linux uses systemd timers. To see them, run `systemctl list-timers 'NAME-*'`. macOS uses launchd, with the logs in `~/Library/Logs`.
+
+To make a backup now:
+
+- Linux: `sudo /usr/local/sbin/NAME-backup`
+- macOS: `~/.zerodot/NAME-backup.sh`
+
+### Uninstall
+
+```sh
+sudo bash install.sh zerodot.example.com --uninstall
+```
+
+The script stops the services (or the containers) and removes them and the timers. It keeps the folder, `.env`, the database, the files and the proxy site. It prints the commands that remove them.
+
 ## Environment variables
 
 Set them before the command. Example:
@@ -64,22 +167,24 @@ sudo CERTBOT_EMAIL=admin@example.com bash install.sh zerodot.example.com --proxy
 | `ZERODOT_REPO`         | Git address of the code. Default: `https://github.com/zerodot-io/zerodot.git`.                                                 |
 | `ZERODOT_BRANCH`       | Branch to install. Default: the default branch of the repository.                                                              |
 | `ZERODOT_DIR`          | Same as `--dir`.                                                                                                               |
-| `ZERODOT_PORT`         | Docker mode: the local port of the app (`127.0.0.1:PORT`). Default: the first free port from 3000.                            |
+| `ZERODOT_PORT`         | Same as `--port`.                                                                                                              |
 
 ### Settings in .env
 
-These values are not options of the script. They are in the `.env` file of the install. Change them, then run `docker compose up -d` (Docker mode) or restart the services (native mode).
+These values are in the `.env` file of the install. To change them, use the options above, or `--set KEY=VALUE`, then run the script with `--update`. You can also edit `.env`, then run `docker compose up -d` (Docker mode) or restart the services (native mode).
 
 | Variable                 | What it does                                                                         |
 | ------------------------ | ------------------------------------------------------------------------------------ |
-| `ZERODOT_VERSION`        | Docker mode: the image tag. Default `latest`. Example: `0.1.0`.                      |
+| `ZERODOT_VERSION`        | Docker mode: the image tag. Default `latest`. Example: `0.2.25`. Set it with `--version`. |
+| `ZERODOT_IMAGE`          | Docker mode: the image without the tag. Default `ghcr.io/zerodot-io/zerodot`. Set it with `--image`. |
 | `ZERODOT_DB_PASSWORD`    | Docker mode: the password of the Postgres container. Set at the first start only.    |
 | `ZERODOT_VALKEY_PASSWORD`| Docker mode: the password of the Valkey container.                                   |
 | `ZERODOT_DB_MAX_CONNECTIONS` | Docker mode: `max_connections` of the Postgres container. Default 200.           |
-| `WORKER_REPLICAS`        | Docker mode: the number of worker containers.                                        |
-| `SANDBOX_REPLICAS`       | Docker mode: the number of sandbox containers.                                       |
-| `ZERODOT_WORKER_CONCURRENCY` | The number of runs that one worker runs at the same time. Default 20.            |
-| `ZERODOT_SIGNUP_DISABLED`| `true` locks public signup off.                                                      |
+| `WORKER_REPLICAS`        | Docker mode: the number of worker containers. Set it with `--workers`.               |
+| `SANDBOX_REPLICAS`       | Docker mode: the number of sandbox containers. Set it with `--sandboxes`.            |
+| `ZERODOT_WORKER_CONCURRENCY` | The number of runs that one worker runs at the same time. Default 20. Set it with `--concurrency`. |
+| `ZERODOT_SIGNUP_DISABLED`| `true` locks public signup off. Set it with `--disable-signup`.                      |
+| `ZERODOT_ADMIN_EMAILS`   | The instance admins. They can sign up when signup is off. Set it with `--admin-email`. |
 
 The file `.env.example` in the code lists all settings, with a comment for each.
 
@@ -88,7 +193,8 @@ The file `.env.example` in the code lists all settings, with a comment for each.
 | File                                   | What it holds                                                                     |
 | -------------------------------------- | --------------------------------------------------------------------------------- |
 | `<install folder>/.env`                | Settings and secrets. Mode `600` (Docker) or `640`, owner `root:NAME` (native).   |
-| `<install folder>/.zerodot-install`    | The choices of the first run: mode, name, domain, scheme (`https` or `http`), proxy, database place, ports. |
+| `<install folder>/.zerodot-install`    | The choices of the runs: mode, name, domain, scheme (`https` or `http`), proxy, database place, ports, version, backups, automatic updates. |
+| `/etc/systemd/system/NAME-backup.*`, `NAME-update.*` | Linux: the timers of `--backup` and `--auto-update`. macOS: `~/Library/LaunchAgents/io.zerodot.NAME-*.plist`. |
 | `<install folder>/docker-compose.override.yml` | Docker mode: port, database place, tunnel. The script writes it again at each run. Your edits are lost. |
 | `/etc/systemd/system/NAME-*.service`   | Native mode: the four services.                                                   |
 | `/var/log/zerodot-install.log`         | Each change, with the time. macOS: `~/Library/Logs/zerodot-install.log`.          |
@@ -156,6 +262,13 @@ Only this computer (macOS, no `sudo`):
 
 ```sh
 bash install.sh --local --yes
+```
+
+Pin a release, signup off, daily backups:
+
+```sh
+sudo bash install.sh zerodot.example.com --version 0.2.25 \
+  --admin-email me@example.com --disable-signup --backup daily
 ```
 
 Install a branch:

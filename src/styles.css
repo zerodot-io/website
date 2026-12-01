@@ -4110,6 +4110,35 @@ code.meta-chip {
   --color-chart-1: var(--chart-1);
 }
 
+/* ---------- page sections: pricing, benchmark, alternatives ---------- */
+
+.node-group {
+  padding-top: 72px;
+}
+
+.node-group:first-child {
+  padding-top: 24px;
+}
+
+.node-group > header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 24px;
+}
+
+.node-group h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.node-group > header span {
+  color: var(--color-gray-1);
+}
+
 /* ---------- benchmark ---------- */
 
 .bench-legend {
@@ -4205,11 +4234,6 @@ code.meta-chip {
 
 .bench-page .node-group {
   padding-top: 96px;
-}
-
-.bench-page .node-group header {
-  flex-direction: column;
-  margin-bottom: 24px;
 }
 
 .bench-notes {

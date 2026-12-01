@@ -88,6 +88,24 @@ When the script makes a new data folder, it uses `peer` for local logins and `sc
 - certbot: the packages `certbot` and `certbot-nginx`. Arch has no renewal timer. The script adds `zerodot-certbot-renew.timer`. It runs `certbot renew` twice a day.
 - Postgres: the script makes the data folder `/var/lib/postgres/data` with `initdb`. Local logins use `peer`, TCP logins use `scram-sha-256`.
 
+## macOS
+
+- Versions: 13 or newer. CPU type: `x86_64` or `arm64`.
+- Docker mode only. Docker Desktop or OrbStack must be installed and running. The script does not install Docker.
+- Run the script without `sudo`. Homebrew refuses root.
+- Caddy: from Homebrew, started with `brew services`. nginx and `--native` are for Linux only.
+- Apple Silicon: the GHCR image is `amd64` only at this time. The first install builds the image on the Mac (about 10 minutes).
+
+See [Install on macOS or Windows](./install-macos-windows.md#macos).
+
+## Windows
+
+- Windows 10 or 11, with `install.ps1`. Docker Desktop (WSL 2 backend) and git.
+- Docker mode only. Postgres and Valkey always run as containers.
+- WSL is Linux. In WSL, use `install.sh`.
+
+See [Install on macOS or Windows](./install-macos-windows.md#windows).
+
 ## Container VPS (LXC, OpenVZ)
 
 - Docker often does not work in a container. The script recommends native mode.

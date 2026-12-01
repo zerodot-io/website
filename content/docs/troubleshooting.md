@@ -27,6 +27,8 @@ The installer log:
 sudo cat /var/log/zerodot-install.log
 ```
 
+On macOS, the log is `~/Library/Logs/zerodot-install.log`. On Windows, `install.ps1` writes to the terminal only.
+
 ## Check the server
 
 ```sh

@@ -1,6 +1,6 @@
 # Installer options
 
-All options and environment variables of `install.sh`. To see the short list on the server, run:
+All options and environment variables of `install.sh`. For `install.ps1` on Windows, see [Install on macOS or Windows](./install-macos-windows.md#options-of-installps1). To see the short list on the server, run:
 
 ```sh
 bash install.sh --help
@@ -20,10 +20,11 @@ sudo bash install.sh [domain] [options]
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `--no-domain`                | No domain: use `<server-ip>.sslip.io`, with HTTPS. Needs ports 80 and 443.                                     |
 | `--ip`                       | No domain: use the server IP over plain HTTP. For tests or a private network only.                            |
+| `--local`                    | Only this computer: `http://localhost:PORT`. No proxy. Nothing open to the network. Docker mode only. The default on macOS. Also available on Linux. |
 | `--docker`                   | Run with Docker Compose. This is the default.                                                                  |
-| `--native`                   | Run without Docker: systemd services, Postgres and Valkey on the server.                                       |
+| `--native`                   | Run without Docker: systemd services, Postgres and Valkey on the server. Linux only.                           |
 | `--proxy caddy`              | Caddy serves HTTPS. The default when ports 80 and 443 are free, or when Caddy has them.                        |
-| `--proxy nginx`              | nginx serves HTTPS. certbot gets the certificate.                                                              |
+| `--proxy nginx`              | nginx serves HTTPS. certbot gets the certificate. Linux only.                                                  |
 | `--proxy cloudflared`        | A Cloudflare Tunnel serves HTTPS. No port is opened.                                                           |
 | `--proxy none`               | The script changes no proxy. It prints the upstream address.                                                   |
 | `--no-proxy`                 | Same as `--proxy none`.                                                                                        |
@@ -34,7 +35,7 @@ sudo bash install.sh [domain] [options]
 | `--update`                   | Update an install that exists. Skips the question.                                                             |
 | `--new`                      | Set up another instance. Skips the question.                                                                   |
 | `--name NAME`                | Name of the instance. Default: `zerodot`. Used for the folder, the services and the database.                  |
-| `--dir PATH`                 | Folder for the code. Default: `/var/www/NAME`. The folder must be empty or not exist.                          |
+| `--dir PATH`                 | Folder for the code. Default: `/var/www/NAME` (macOS: `~/NAME`). The folder must be empty or not exist.                          |
 | `--swap`, `--no-swap`        | Add 3 GB of swap when RAM is low and there is no swap. Default: yes.                                           |
 | `--firewall`, `--no-firewall`| Open ports 80 and 443 in ufw or firewalld (Caddy and nginx only). Default: yes.                                |
 | `--certbot`, `--no-certbot`  | nginx: get a certificate from Let's Encrypt. Default: yes.                                                     |
@@ -90,7 +91,7 @@ The file `.env.example` in the code lists all settings, with a comment for each.
 | `<install folder>/.zerodot-install`    | The choices of the first run: mode, name, domain, scheme (`https` or `http`), proxy, database place, ports. |
 | `<install folder>/docker-compose.override.yml` | Docker mode: port, database place, tunnel. The script writes it again at each run. Your edits are lost. |
 | `/etc/systemd/system/NAME-*.service`   | Native mode: the four services.                                                   |
-| `/var/log/zerodot-install.log`         | Each change, with the time.                                                       |
+| `/var/log/zerodot-install.log`         | Each change, with the time. macOS: `~/Library/Logs/zerodot-install.log`.          |
 | `/run/zerodot-install.lock`            | Lock: one run at a time.                                                          |
 
 ## Examples
@@ -149,6 +150,12 @@ nginx without certbot (you add the certificate):
 
 ```sh
 sudo bash install.sh zerodot.example.com --proxy nginx --no-certbot
+```
+
+Only this computer (macOS, no `sudo`):
+
+```sh
+bash install.sh --local --yes
 ```
 
 Install a branch:

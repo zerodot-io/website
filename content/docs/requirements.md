@@ -28,6 +28,10 @@ The installer also accepts a system that is like one of these (`ID_LIKE` in `/et
 
 For notes about each system, see [OS notes](./os-notes.md).
 
+### macOS and Windows
+
+For your own computer or a small self-host, the installer also runs on macOS 13 or newer and on Windows 10 and 11. It uses Docker mode only. On macOS, it needs Docker Desktop or OrbStack. On Windows, it needs Docker Desktop (WSL 2 backend) and git. See [Install on macOS or Windows](./install-macos-windows.md).
+
 ## Network
 
 - The server must reach `github.com` (the code) and `ghcr.io` (the images).

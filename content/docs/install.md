@@ -2,6 +2,8 @@
 
 The install script sets up Zerodot on a Linux server with HTTPS. It asks what it needs to know. For the server that you need, see [Requirements](./requirements.md).
 
+A Linux server is the recommended place for production. To run Zerodot on your own computer, or for a small self-host on a Mac or a Windows PC, see [Install on macOS or Windows](./install-macos-windows.md).
+
 ## Quick install
 
 1. Point the DNS record of your domain to the server:
@@ -214,6 +216,6 @@ The script shows the commands that you need:
 
 All containers restart after a crash or a reboot (`restart: unless-stopped`). All native services restart after a crash (`Restart=always`) and start at boot.
 
-The script writes each change to `/var/log/zerodot-install.log`.
+The script writes each change to `/var/log/zerodot-install.log` (macOS: `~/Library/Logs/zerodot-install.log`).
 
 For all options and environment variables, see [Installer options](./installer-options.md).

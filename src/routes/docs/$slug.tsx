@@ -76,7 +76,6 @@ function DocPage() {
 						<ChevronLeft aria-hidden strokeWidth={2} />
 						All docs
 					</Link>
-					<p className="eyebrow">{doc.group}</p>
 					<h1>{doc.title}</h1>
 					<p>{doc.summary}</p>
 				</header>

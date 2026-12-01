@@ -29,6 +29,14 @@ A Linux server is the recommended place for production. To run Zerodot on your o
 6. Open `https://zerodot.example.com` and sign up. The first user is the instance admin.
 7. Open **System > Instance** and turn **Public signup** off. People that you invite can still join.
 
+To start with signup off, give the admin email:
+
+```sh
+sudo bash install.sh zerodot.example.com --admin-email me@example.com --disable-signup
+```
+
+Only the admin emails and invited people can sign up. For more options (port, version, backups, automatic updates), see [Customize the install](./installer-options.md#customize-the-install).
+
 Make a copy of `ZERODOT_SECRET_KEY` from the `.env` file in the install folder (default `/var/www/zerodot/.env`). Keep the copy in a safe place. This key encrypts the saved credentials. If you lose it, nobody can open them.
 
 > Read the script before you run it as root. It is on [GitHub](https://github.com/zerodot-io/zerodot/blob/main/scripts/install.sh).
@@ -67,7 +75,8 @@ For a new instance, the script asks these questions, in this order:
 | 5    | Where Postgres runs          | `--postgres`, `DATABASE_URL`                     |
 | 6    | Where Valkey runs            | `--valkey`, `VALKEY_URL`                         |
 | 7    | Extras (a checklist)         | `--swap`, `--firewall`, `--certbot` and their `--no-` forms |
-| 8    | The plan: start or stop      | `--yes`                                          |
+| 8    | Change more settings? (default No) | `--yes`                                    |
+| 9    | The plan: start or stop      | `--yes`                                          |
 
 The menus show only the choices that fit the server. For example, the Postgres menu shows "Postgres on this server" only when the script finds Postgres 13 or newer. If you pick "Another Postgres", the script asks for the URL. See [Databases](./databases.md).
 
@@ -78,6 +87,8 @@ The Extras checklist shows only the items that apply:
 - **certbot**: only for nginx with HTTPS.
 
 All three are on by default.
+
+**Change more settings?** asks for the port, the admin emails, signup, the version, backups and automatic updates. The default is No. To give these values without questions, see [Customize the install](./installer-options.md#customize-the-install).
 
 On a terminal, the script asks its questions in dialog screens (menus and input boxes). It uses `whiptail` for these screens. If `whiptail` is not installed, it asks plain questions.
 
@@ -167,27 +178,42 @@ When the script finds an install and you give no domain, it asks:
 
 To skip the question, add `--update`. If the server has more than one install, also give the domain.
 
-An update keeps the choices of the first run: mode, address, proxy, and the place of Postgres and Valkey. The script reads them from `.zerodot-install` in the install folder.
+An update keeps the choices of the first run: mode, address, proxy, and the place of Postgres and Valkey. The script reads them from `.zerodot-install` in the install folder. The options that you do not give again (for example `--port`, `--version` or `--backup`) also keep their value.
 
 The script finds installs in `/var/www`, `/opt`, `/srv`, the home folder of root, and the folders of Docker Compose projects. A folder counts as an install only when it has `.env` or `.zerodot-install`. A clone of the code for development does not count.
 
 An update stops if the install folder has no `.env`. A new `.env` would have new keys, and the saved credentials could not be opened with them. Put back the old `.env` from a backup, then run again.
 
-### Pin a version (Docker mode)
+### Pin a version
 
-Docker mode uses the image tag `latest`. Each release also has the tags `0.1.0` and `0.1` (example). To pin a release, set this line in `.env`:
-
-```sh
-ZERODOT_VERSION=0.1.0
-```
-
-Then pull and start:
+By default, the script installs the newest release. To install one release, give `--version`:
 
 ```sh
-cd /var/www/zerodot
-docker compose pull
-docker compose up -d
+sudo bash install.sh zerodot.example.com --version 0.2.25
 ```
+
+The script uses the git tag and the image tag of that release. Updates stay on it until you give another version. To follow the newest release again, give `--version latest`.
+
+For an image mirror, add `--image REPO`, for example `--image registry.example.com/zerodot`.
+
+### Automatic updates and backups
+
+```sh
+sudo bash install.sh zerodot.example.com --backup daily --auto-update weekly
+```
+
+- `--backup daily|weekly|off` backs up the database and `.env` at about 03:00.
+- `--auto-update daily|weekly|off` runs the script with `--update --yes` at about 04:00. A pinned `--version` stays.
+
+Linux uses systemd timers. macOS uses launchd. For the backup folder and other details, see [Backups and automatic updates](./installer-options.md#backups-and-automatic-updates).
+
+## Uninstall
+
+```sh
+sudo bash install.sh zerodot.example.com --uninstall
+```
+
+The script stops and removes the services (or the containers) and the timers. It keeps the folder, `.env`, the database, the files and the proxy site. It prints the commands that remove them.
 
 ## More than one instance
 

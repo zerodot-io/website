@@ -53,6 +53,8 @@ bash install.sh --local --yes
 
 With `--local`, Zerodot is at `http://localhost:PORT`. The script sets up no proxy, and opens nothing to the network. `--local` is the default on macOS. It is also available on Linux, in Docker mode.
 
+`install.sh` has the same options on macOS as on Linux, for example `--port`, `--version`, `--admin-email`, `--backup` and `--auto-update`. On macOS, backups and automatic updates use launchd. See [Customize the install](./installer-options.md#customize-the-install).
+
 Make a copy of `ZERODOT_SECRET_KEY` from `~/zerodot/.env`. Keep the copy in a safe place. If you lose it, nobody can open the saved credentials.
 
 ### Use a domain on a Mac
@@ -152,18 +154,37 @@ With `-Domain` and no `-Proxy`, the script asks: Cloudflare Tunnel or none. With
 | `-Update`                  | Update an install that exists. Stops if the folder has no install.                 |
 | `-Check`                   | Look at the computer and show what would happen. Changes nothing.                  |
 | `-Yes`                     | Ask nothing. Use the default answers.                                              |
+| `-Port N`                  | The port of the app on this computer. Default: the first free port from 3000.      |
+| `-Bind ADDR`               | The address that the port listens on. Default `127.0.0.1`. `0.0.0.0`: all networks (plain HTTP). |
+| `-Version V`               | Install this release, for example `0.2.25`. Updates stay on it. `latest`: follow the newest release. |
+| `-Image REPO`              | The Docker image without the tag, for a mirror.                                    |
+| `-AdminEmail LIST`         | The instance admins, comma separated. They can sign up when signup is off.         |
+| `-DisableSignup`           | No public signup. Only the admin emails and invited people can sign up. A new install needs `-AdminEmail` with it. |
+| `-EnableSignup`            | Public signup on again.                                                            |
+| `-TrustedOrigins LIST`     | More origins that can sign in, comma separated.                                    |
+| `-Set KEY=VALUE`           | Write one setting to `.env`. For more settings, use `-EnvFile`.                     |
+| `-EnvFile FILE`            | Write each `KEY=VALUE` line of the file to `.env`.                                 |
+| `-Uninstall`               | Stop and remove the containers. The folder and the data stay.                      |
+
+These options work as the same options of `install.sh`. See [Customize the install](./installer-options.md#customize-the-install). On an update, the options that you do not give again keep their value.
+
+Example:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Port 8080 -AdminEmail me@example.com -DisableSignup
+```
 
 | Variable               | What it does                                                         |
 | ---------------------- | -------------------------------------------------------------------- |
 | `ZERODOT_REPO`         | Git address of the code.                                             |
 | `ZERODOT_BRANCH`       | Branch to install.                                                   |
 | `ZERODOT_DIR`          | Same as `-Dir`.                                                      |
-| `ZERODOT_PORT`         | The local port of the app (`127.0.0.1:PORT`). Default: the first free port from 3000. |
+| `ZERODOT_PORT`         | Same as `-Port`.                                                     |
 | `ZERODOT_TUNNEL_TOKEN` | The token of a Cloudflare Tunnel. Without it, the script asks.       |
 
 ### Git Bash, MSYS2, Cygwin and WSL
 
-If you run `install.sh` from Git Bash, MSYS2 or Cygwin, it starts `install.ps1` for you. It gives these options to `install.ps1`: the domain, `--check`, `--update`, `--yes`, `--name`, `--dir` and `--proxy`. Other options stop the script.
+If you run `install.sh` from Git Bash, MSYS2 or Cygwin, it starts `install.ps1` for you. It gives these options to `install.ps1`: the domain, `--check`, `--update`, `--yes`, `--name`, `--dir`, `--proxy`, `--port`, `--bind`, `--version`, `--image`, `--admin-email`, `--disable-signup`, `--enable-signup`, `--trusted-origins`, `--set`, `--env-file` and `--uninstall`. Other options stop the script.
 
 WSL is Linux. In WSL, `install.sh` works as on a Linux server.
 

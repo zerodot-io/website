@@ -25,9 +25,9 @@ For the database, see [Databases](./databases.md).
 
 | Name | Default | What it does |
 | ---- | ------- | ------------ |
-| `ZERODOT_SIGNUP_DISABLED` | `false` | Set to `true` so that only invited people can create an account. |
+| `ZERODOT_SIGNUP_DISABLED` | `false` | Set to `true` so that only invited people and the emails in `ZERODOT_ADMIN_EMAILS` can create an account. |
 | `ZERODOT_ADMIN_UI` | `true` | Set to `false` to turn off the System page. All admin calls then answer 404. |
-| `ZERODOT_ADMIN_EMAILS` | empty | Emails of instance admins, comma-separated. If empty, the first user who signed up is the admin. |
+| `ZERODOT_ADMIN_EMAILS` | empty | Emails of instance admins, comma-separated. These emails can sign up when signup is off, so a server can start with signup off. If empty, the first user who signed up is the admin. |
 | `ZERODOT_BOOTSTRAP_API_KEY` | empty | For scripted setup. An admin API key that you choose. Make one with `echo zerodot_$(openssl rand -hex 24)`. Sign up first. The first API call with this key saves it. |
 | `ZERODOT_BOOTSTRAP_PROJECT` | empty | The project slug that gets the bootstrap key. If empty, the oldest project gets it. |
 | `ZERODOT_UPDATE_CHECK` | `true` | Set to `false` to turn off the update check. |
@@ -135,7 +135,7 @@ The page has these sections:
 | **Auth** | The admin sign-in: **Login**, **Password**, and **Passkeys**. |
 | **Nodes** | Node packages. See [Install node packages](./install-node-packages.md). |
 
-The **Public signup** switch turns sign-up on and off. When it is off, only invited people can create an account. If `ZERODOT_SIGNUP_DISABLED=true` is set, the switch is locked off. Remove the variable to use the switch.
+The **Public signup** switch turns sign-up on and off. When it is off, only invited people and the emails in `ZERODOT_ADMIN_EMAILS` can create an account. If `ZERODOT_SIGNUP_DISABLED=true` is set, the switch is locked off. Remove the variable to use the switch.
 
 The AI provider keys on the **Instance** tab are encrypted default keys for the Build with AI chat in all projects. See [Build with AI](./build-with-ai.md).
 

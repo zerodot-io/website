@@ -195,15 +195,21 @@ Start Docker Desktop at login. The containers start again with Docker. Stop the 
 
 ## Update
 
-Run the script again. It keeps `.env`, the secrets and the database.
+It keeps `.env`, the secrets and the database.
 
-macOS:
+macOS (`install.sh` installs the `zerodot` command; see [zerodot CLI](./cli.md)):
+
+```sh
+zerodot update
+```
+
+Or run the script again:
 
 ```sh
 bash ~/zerodot/scripts/install.sh --update
 ```
 
-Windows:
+Windows (uses `install.ps1` and `docker compose`):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File $env:USERPROFILE\zerodot\scripts\install.ps1 -Update
@@ -216,3 +222,5 @@ powershell -ExecutionPolicy Bypass -File $env:USERPROFILE\zerodot\scripts\instal
 | Logs    | `cd ~/zerodot && docker compose logs -f` | `cd $env:USERPROFILE\zerodot; docker compose logs -f` |
 | Restart | `cd ~/zerodot && docker compose restart` | `cd $env:USERPROFILE\zerodot; docker compose restart` |
 | Back up | See [Back up and move](./backup-and-move.md) | See [Back up and move](./backup-and-move.md) |
+
+On macOS, `install.sh` also installs the `zerodot` command (`zerodot status`, `zerodot logs`, `zerodot restart`, `zerodot doctor`). See [zerodot CLI](./cli.md). On Windows, use `install.ps1` and `docker compose`.

@@ -178,7 +178,13 @@ If you ask for Caddy or nginx and another program has the ports, the script stop
 
 ## Update
 
-Run the script again:
+Run `zerodot update` (or `sudo zerodot update`; see [zerodot CLI](./cli.md)):
+
+```sh
+zerodot update
+```
+
+Or run the script again:
 
 ```sh
 sudo bash /var/www/zerodot/scripts/install.sh zerodot.example.com
@@ -225,7 +231,11 @@ Linux uses systemd timers. macOS uses launchd. For the backup folder and other d
 
 ## Uninstall
 
-Run the script and pick **Uninstall an install**, or give the option:
+Run `zerodot uninstall` (see [zerodot CLI](./cli.md)), or run the script and pick **Uninstall an install**:
+
+```sh
+zerodot uninstall
+```
 
 ```sh
 sudo bash install.sh zerodot.example.com --uninstall
@@ -268,6 +278,8 @@ The script shows the commands that you need:
 | Logs          | `cd /var/www/zerodot && docker compose logs -f`          | `journalctl -u zerodot-api -f`                               |
 | Restart       | `cd /var/www/zerodot && docker compose restart`          | `systemctl restart zerodot-web zerodot-api zerodot-worker zerodot-sandbox` |
 | Back up       | See [Back up and move](./backup-and-move.md)             | See [Back up and move](./backup-and-move.md)                 |
+
+In either mode, use `zerodot status`, `zerodot logs`, `zerodot restart`, `zerodot backup`, or `zerodot doctor`. See [zerodot CLI](./cli.md).
 
 All containers restart after a crash or a reboot (`restart: unless-stopped`). All native services restart after a crash (`Restart=always`) and start at boot.
 

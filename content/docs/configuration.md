@@ -2,7 +2,7 @@
 
 Zerodot reads its settings from environment variables. This page lists them, and describes the System page, the update notice, and the feedback widget.
 
-The installer writes a `.env` file for you. See [Install on a server](./install.md). The file `.env.example` in the app repository lists all variables.
+The installer writes a `.env` file for you. See [Install on a server](./install.md). Use `zerodot config` to check and change `.env` (see [zerodot CLI](./cli.md#configuration)). The file `.env.example` in the app repository lists all variables.
 
 ## Core
 
@@ -112,6 +112,8 @@ These variables set workers, the sandbox, and Valkey. See [Scaling](./scaling.md
 | `VALKEY_SENTINEL_NAME` | `mymaster` | The Sentinel master name. |
 | `VALKEY_CLUSTER` | `false` | Set to `true` for Cluster mode. `VALKEY_URL` is the first node. |
 | `VALKEY_PASSWORD` | empty | The password of the Valkey data nodes in Sentinel and Cluster mode. |
+| `ZERODOT_LOG_MAX_SIZE` | `10m` | Docker Compose only. Size limit of each container log file (`json-file` driver). |
+| `ZERODOT_LOG_MAX_FILES` | `3` | Docker Compose only. How many rotated log files Docker keeps per container. |
 
 ## System page
 

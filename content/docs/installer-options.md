@@ -136,12 +136,12 @@ sudo bash install.sh zerodot.example.com --backup daily --auto-update weekly
 | `--backup daily\|weekly\|off` | Back up the database (`pg_dump`, gzip) and a copy of `.env` at about 03:00. Default: `off`. |
 | `--backup-dir PATH` | The folder for the backups. Default: `/var/backups/NAME` (macOS: `~/NAME-backups`). |
 | `--backup-keep N` | Keep the newest N backups. Default: 14. |
-| `--auto-update daily\|weekly\|off` | Run the script with `--update --yes` at about 04:00. A fixed `--version` stays. Default: `off`. |
+| `--auto-update daily\|weekly\|off` | Run `zerodot update` (`--yes --no-tui`) at about 04:00. A fixed `--version` stays. Default: `off`. |
 | `--acme-email EMAIL` | Email for Let's Encrypt (`--proxy nginx`). Same as `CERTBOT_EMAIL`. |
 
 Linux uses systemd timers. To see them, run `systemctl list-timers 'NAME-*'`. macOS uses launchd, with the logs in `~/Library/Logs`.
 
-To make a backup now:
+To make a backup now, run `zerodot backup` (see [zerodot CLI](./cli.md)), or run the backup script:
 
 - Linux: `sudo /usr/local/sbin/NAME-backup`
 - macOS: `~/.zerodot/NAME-backup.sh`
@@ -203,6 +203,8 @@ The file `.env.example` in the code lists all settings, with a comment for each.
 | -------------------------------------- | --------------------------------------------------------------------------------- |
 | `<install folder>/.env`                | Settings and secrets. Mode `600` (Docker) or `640`, owner `root:NAME` (native).   |
 | `<install folder>/.zerodot-install`    | The choices of the runs: mode, name, domain, scheme (`https` or `http`), proxy, database place, ports, version, backups, automatic updates. |
+| `/etc/zerodot/NAME.state`              | Linux: root-only copy of `.zerodot-install`.                                      |
+| `/usr/local/bin/zerodot`               | The [`zerodot` CLI](./cli.md) command. macOS: `/opt/homebrew/bin/zerodot`, `/usr/local/bin/zerodot`, or `~/.local/bin/zerodot`. |
 | `/etc/systemd/system/NAME-backup.*`, `NAME-update.*` | Linux: the timers of `--backup` and `--auto-update`. macOS: `~/Library/LaunchAgents/io.zerodot.NAME-*.plist`. |
 | `<install folder>/docker-compose.override.yml` | Docker mode: port, database place, tunnel. The script writes it again at each run. Your edits are lost. |
 | `/etc/systemd/system/NAME-*.service`   | Native mode: the four services.                                                   |

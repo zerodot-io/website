@@ -2,6 +2,14 @@
 
 ## Read the logs
 
+Run `zerodot logs` (see [zerodot CLI](./cli.md#logs)):
+
+```sh
+zerodot logs
+```
+
+To delete old logs on an install, run `zerodot clear-logs`.
+
 Docker mode:
 
 ```sh
@@ -30,6 +38,14 @@ sudo cat /var/log/zerodot-install.log
 On macOS, the log is `~/Library/Logs/zerodot-install.log`. On Windows, `install.ps1` writes to the terminal only.
 
 ## Check the server
+
+For an install on the server, run read-only health checks with `zerodot doctor` (see [zerodot CLI](./cli.md#health-checks)):
+
+```sh
+zerodot doctor
+```
+
+Before or during an install, run `install.sh --check`:
 
 ```sh
 bash install.sh --check

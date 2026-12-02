@@ -19,11 +19,13 @@ The install script can back up the database and `.env` each day or each week:
 sudo bash install.sh zerodot.example.com --backup daily
 ```
 
-The backups go to `/var/backups/NAME` (macOS: `~/NAME-backups`). The script keeps the newest 14. To change this, use `--backup-dir PATH` and `--backup-keep N`. To make a backup now, run `sudo /usr/local/sbin/NAME-backup` (macOS: `~/.zerodot/NAME-backup.sh`). See [Backups and automatic updates](./installer-options.md#backups-and-automatic-updates).
+The backups go to `/var/backups/NAME` (macOS: `~/NAME-backups`). The script keeps the newest 14. To change this, use `--backup-dir PATH` and `--backup-keep N`. To make a backup now, run `zerodot backup` (see [zerodot CLI](./cli.md)), or run `sudo /usr/local/sbin/NAME-backup` (macOS: `~/.zerodot/NAME-backup.sh`). See [Backups and automatic updates](./installer-options.md#backups-and-automatic-updates).
 
 The automatic backup does not include the blobs. Back them up as shown below.
 
 ## Back up the database
+
+When `install.sh` sets up the install with Zerodot's Postgres, run `zerodot backup`. See [zerodot CLI](./cli.md#backups-and-restore).
 
 Docker mode, Postgres container:
 
@@ -63,6 +65,8 @@ sudo tar czf blobs-$(date +%F).tar.gz -C /var/lib/zerodot/blobs .
 Keep the backups on another server.
 
 ## Restore on a new server
+
+When `install.sh` sets up the install with Zerodot's Postgres, copy your secrets and run `zerodot restore`. See [zerodot CLI](./cli.md#backups-and-restore). Or follow these steps by hand:
 
 1. Install Zerodot on the new server with the same mode.
 2. Stop the app.

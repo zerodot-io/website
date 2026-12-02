@@ -37,7 +37,7 @@ To make another project:
 4. Add more nodes. Click **Add node** and search for the node that you need.
 5. Connect the nodes.
 
-To see all editor tools, see [Workflow editor](./workflow-editor.md). For the node list, see [Core nodes](./core-nodes.md).
+To see all editor tools, see [Workflow editor](./workflow-editor.md). For how to use the built-in nodes, see [Use core nodes](./use-core-nodes.md) and [Core nodes reference](./core-nodes.md).
 
 You can also ask an AI agent to build the workflow. See [Build with AI](./build-with-ai.md).
 

@@ -138,6 +138,7 @@ function NodesPage() {
 			search: (prev) => ({ ...prev, q }),
 			replace: true,
 			resetScroll: false,
+			viewTransition: false,
 		});
 	}, [query, params.q, navigate]);
 
@@ -159,6 +160,7 @@ function NodesPage() {
 			search: (prev) => ({ ...prev, topic: id }),
 			replace: true,
 			resetScroll: false,
+			viewTransition: false,
 		});
 		/* If the results start above the screen, go back to their top. */
 		const el = resultsRef.current;

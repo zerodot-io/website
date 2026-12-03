@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { SiteFooter, SubHero } from "#/components/Site";
-import { DOC_GROUPS, docs } from "#/lib/docs";
+import { DOC_GROUPS, docs, getGroupSubgroups } from "#/lib/docs";
 import { breadcrumbJsonLd, jsonLd, seoHead } from "#/lib/seo";
 
 export const Route = createFileRoute("/docs/")({
@@ -80,7 +80,11 @@ function DocsHome() {
 
 					<div className="cat-results">
 						{DOC_GROUPS.map((group) => {
-							const pages = docs.filter((d) => d.group === group);
+							const subgroups = getGroupSubgroups(group);
+							const count = subgroups.reduce(
+								(total, s) => total + s.pages.length,
+								0,
+							);
 							const start = group === START_GROUP;
 							return (
 								<section
@@ -90,28 +94,33 @@ function DocsHome() {
 									aria-labelledby={`${groupId(group)}-h`}
 								>
 									<h2 id={`${groupId(group)}-h`}>
-										{group} <span>{pages.length}</span>
+										{group} <span>{count}</span>
 									</h2>
-									<div className={start ? "cat-grid start" : "cat-grid"}>
-										{pages.map((d, i) => (
-											<Link
-												key={d.slug}
-												to="/docs/$slug"
-												params={{ slug: d.slug }}
-												className="cat-card"
-											>
-												{start && (
-													<span className="doc-num" aria-hidden="true">
-														{i + 1}
-													</span>
-												)}
-												<span>
-													<b>{d.title}</b>
-													<small>{d.summary}</small>
-												</span>
-											</Link>
-										))}
-									</div>
+									{subgroups.map((sub) => (
+										<div key={sub.name ?? "_default"} className="cat-subgroup">
+											{sub.name && <h3 className="cat-subhead">{sub.name}</h3>}
+											<div className={start ? "cat-grid start" : "cat-grid"}>
+												{sub.pages.map((d, i) => (
+													<Link
+														key={d.slug}
+														to="/docs/$slug"
+														params={{ slug: d.slug }}
+														className="cat-card"
+													>
+														{start && (
+															<span className="doc-num" aria-hidden="true">
+																{i + 1}
+															</span>
+														)}
+														<span>
+															<b>{d.title}</b>
+															<small>{d.summary}</small>
+														</span>
+													</Link>
+												))}
+											</div>
+										</div>
+									))}
 								</section>
 							);
 						})}

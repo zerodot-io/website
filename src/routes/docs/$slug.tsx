@@ -1,7 +1,9 @@
+import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { SiteFooter, SubHero } from "#/components/Site";
-import { DOC_GROUPS, docs, findDoc } from "#/lib/docs";
+import { DOC_GROUPS, docs, findDoc, getGroupSubgroups } from "#/lib/docs";
 import { breadcrumbJsonLd, clampDescription, jsonLd, seoHead } from "#/lib/seo";
 
 export const Route = createFileRoute("/docs/$slug")({
@@ -64,9 +66,48 @@ function NotFound() {
 
 function DocPage() {
 	const doc = Route.useLoaderData();
+	const sideRef = useRef<HTMLElement>(null);
+	const [openGroups, setOpenGroups] = useState<string[]>(() => [doc.group]);
+	const [prevGroup, setPrevGroup] = useState(doc.group);
 	const index = docs.findIndex((d) => d.slug === doc.slug);
 	const prev = docs[index - 1];
 	const next = docs[index + 1];
+
+	if (prevGroup !== doc.group) {
+		setPrevGroup(doc.group);
+		if (!openGroups.includes(doc.group)) {
+			setOpenGroups((current) =>
+				current.includes(doc.group) ? current : [...current, doc.group],
+			);
+		}
+	}
+
+	useEffect(() => {
+		const nav = sideRef.current;
+		if (!nav) return;
+		const scrollToActive = () => {
+			const active = nav.querySelector<HTMLElement>(
+				`[data-slug="${CSS.escape(doc.slug)}"]`,
+			);
+			if (!active) return;
+			const navRect = nav.getBoundingClientRect();
+			const activeRect = active.getBoundingClientRect();
+			if (activeRect.height === 0) return;
+			if (activeRect.top < navRect.top || activeRect.bottom > navRect.bottom) {
+				nav.scrollTop +=
+					activeRect.top -
+					navRect.top -
+					(nav.clientHeight - active.offsetHeight) / 2;
+			}
+		};
+
+		const frame = requestAnimationFrame(scrollToActive);
+		const timer = window.setTimeout(scrollToActive, 220);
+		return () => {
+			cancelAnimationFrame(frame);
+			window.clearTimeout(timer);
+		};
+	}, [doc.slug]);
 
 	return (
 		<>
@@ -82,28 +123,73 @@ function DocPage() {
 			</SubHero>
 
 			<div className="page docs-layout">
-				<nav className="docs-side" aria-label="Docs">
-					{DOC_GROUPS.map((group) => (
-						<div key={group}>
-							<p>{group}</p>
-							<ul>
-								{docs
-									.filter((d) => d.group === group)
-									.map((d) => (
-										<li key={d.slug}>
-											<Link
-												to="/docs/$slug"
-												params={{ slug: d.slug }}
-												aria-current={d.slug === doc.slug ? "page" : undefined}
-											>
-												{d.title}
-											</Link>
-										</li>
-									))}
-							</ul>
-						</div>
-					))}
-				</nav>
+				<div className="docs-side-rail">
+					<div className="docs-side-track">
+						<nav ref={sideRef} className="docs-side" aria-label="Docs">
+							<AccordionPrimitive.Root
+								multiple
+								className="docs-side-groups"
+								value={openGroups}
+								onValueChange={setOpenGroups}
+							>
+								{DOC_GROUPS.map((group) => (
+									<AccordionPrimitive.Item
+										key={group}
+										value={group}
+										className="docs-side-group"
+									>
+										<AccordionPrimitive.Header className="docs-side-header">
+											<AccordionPrimitive.Trigger className="docs-side-trigger">
+												<span>{group}</span>
+												<ChevronDown aria-hidden strokeWidth={2} />
+											</AccordionPrimitive.Trigger>
+										</AccordionPrimitive.Header>
+										<AccordionPrimitive.Panel
+											className="docs-side-panel"
+											keepMounted
+										>
+											<div className="docs-side-panel-inner">
+												{getGroupSubgroups(group).map((sub) => (
+													<div
+														key={sub.name ?? "_default"}
+														className="docs-side-subgroup"
+													>
+														{sub.name && (
+															<p className="docs-side-subhead">{sub.name}</p>
+														)}
+														<ul>
+															{sub.pages.map((d) => {
+																const active = d.slug === doc.slug;
+																return (
+																	<li key={d.slug}>
+																		<Link
+																			to="/docs/$slug"
+																			params={{ slug: d.slug }}
+																			data-slug={d.slug}
+																			aria-current={active ? "page" : undefined}
+																		>
+																			{active && (
+																				<span
+																					className="docs-side-active"
+																					aria-hidden="true"
+																				/>
+																			)}
+																			{d.title}
+																		</Link>
+																	</li>
+																);
+															})}
+														</ul>
+													</div>
+												))}
+											</div>
+										</AccordionPrimitive.Panel>
+									</AccordionPrimitive.Item>
+								))}
+							</AccordionPrimitive.Root>
+						</nav>
+					</div>
+				</div>
 
 				<main className="docs-main">
 					<article

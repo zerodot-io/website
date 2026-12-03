@@ -19,6 +19,7 @@ import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as DocsSlugRouteImport } from './routes/docs/$slug'
 import { Route as NodesIndexRouteImport } from './routes/nodes/index'
 import { Route as NodesSlugRouteImport } from './routes/nodes/$slug'
+import { Route as NodesTopicTopicRouteImport } from './routes/nodes/topic/$topic'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +71,11 @@ const NodesSlugRoute = NodesSlugRouteImport.update({
   path: '/nodes/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NodesTopicTopicRoute = NodesTopicTopicRouteImport.update({
+  id: '/nodes/topic/$topic',
+  path: '/nodes/topic/$topic',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/alternatives/': typeof AlternativesIndexRoute
   '/docs/': typeof DocsIndexRoute
   '/nodes/': typeof NodesIndexRoute
+  '/nodes/topic/$topic': typeof NodesTopicTopicRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/alternatives': typeof AlternativesIndexRoute
   '/docs': typeof DocsIndexRoute
   '/nodes': typeof NodesIndexRoute
+  '/nodes/topic/$topic': typeof NodesTopicTopicRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   '/alternatives/': typeof AlternativesIndexRoute
   '/docs/': typeof DocsIndexRoute
   '/nodes/': typeof NodesIndexRoute
+  '/nodes/topic/$topic': typeof NodesTopicTopicRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -121,6 +130,7 @@ export interface FileRouteTypes {
     | '/alternatives/'
     | '/docs/'
     | '/nodes/'
+    | '/nodes/topic/$topic'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -133,6 +143,7 @@ export interface FileRouteTypes {
     | '/alternatives'
     | '/docs'
     | '/nodes'
+    | '/nodes/topic/$topic'
   id:
     | '__root__'
     | '/'
@@ -145,6 +156,7 @@ export interface FileRouteTypes {
     | '/alternatives/'
     | '/docs/'
     | '/nodes/'
+    | '/nodes/topic/$topic'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -158,6 +170,7 @@ export interface RootRouteChildren {
   AlternativesIndexRoute: typeof AlternativesIndexRoute
   DocsIndexRoute: typeof DocsIndexRoute
   NodesIndexRoute: typeof NodesIndexRoute
+  NodesTopicTopicRoute: typeof NodesTopicTopicRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -232,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NodesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nodes/topic/$topic': {
+      id: '/nodes/topic/$topic'
+      path: '/nodes/topic/$topic'
+      fullPath: '/nodes/topic/$topic'
+      preLoaderRoute: typeof NodesTopicTopicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -246,6 +266,7 @@ const rootRouteChildren: RootRouteChildren = {
   AlternativesIndexRoute: AlternativesIndexRoute,
   DocsIndexRoute: DocsIndexRoute,
   NodesIndexRoute: NodesIndexRoute,
+  NodesTopicTopicRoute: NodesTopicTopicRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

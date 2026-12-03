@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
@@ -12,7 +12,7 @@ import {
 	type Topic,
 	titleOf,
 } from "#/lib/catalog";
-import { GROUPS, nodes, packages } from "#/lib/nodes";
+import { allNodes, GROUPS, nodes, packages } from "#/lib/nodes";
 import { breadcrumbJsonLd, jsonLd, seoHead } from "#/lib/seo";
 import { NODES_REPO } from "#/lib/site";
 
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/nodes/")({
 	head: () => ({
 		...seoHead({
 			title: "Nodes | zerodot",
-			description: `${nodes.length + packages.length} zerodot nodes. ${nodes.length} are built in. Install the others from the editor in one click.`,
+			description: `${allNodes.length} zerodot nodes. ${nodes.length} are built in, and ${allNodes.length - nodes.length} come in ${packages.length} packages you install from the editor in one click.`,
 			path: "/nodes",
 		}),
 		scripts: [
@@ -191,9 +191,10 @@ function NodesPage() {
 				<header className="sub-head">
 					<h1>Every step you can use.</h1>
 					<p>
-						A workflow is a list of steps. Each step is a node. {items.length}{" "}
-						nodes are ready: {coreItems.length} are built in, and you install
-						the others from the editor in one click.
+						A workflow is a list of steps. Each step is a node.{" "}
+						{allNodes.length} nodes are ready: {coreItems.length} are built in,
+						and {allNodes.length - coreItems.length} come in {packages.length}{" "}
+						packages you install from the editor in one click.
 					</p>
 					<div className="finder">
 						<label className="search-pill">
@@ -288,7 +289,10 @@ function NodesPage() {
 										aria-labelledby={`topic-${s.id}`}
 									>
 										<h2 id={`topic-${s.id}`}>
-											{s.title} <span>{s.list.length}</span>
+											<Link to="/nodes/topic/$topic" params={{ topic: s.id }}>
+												{s.title}
+											</Link>{" "}
+											<span>{s.list.length}</span>
 										</h2>
 										<Grid list={s.list} />
 									</section>

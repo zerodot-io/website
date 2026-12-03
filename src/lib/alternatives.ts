@@ -32,7 +32,7 @@ export const US = {
 		license: "AGPL-3.0-only.",
 		hosting: "Yes. Docker Compose on your own server.",
 		free: "Yes. Community is free, with no execution limit.",
-		paid: "$49 one time (Hobby), $199 one time (Team), $999 a year (Business), from $4,999 a year (Enterprise).",
+		paid: "$49 one time (Hobby), $199 a year or $19 a month (Team), $999 a year or $99 a month (Business), from $9,999 a year (Enterprise).",
 		meter: "No execution meter. A license is per developer and instance.",
 		style:
 			"Visual node editor. 42 built-in nodes, 54 packages, 135 add-on nodes.",
@@ -169,7 +169,7 @@ export const alternatives: Alternative[] = [
 			},
 			{
 				title: "A flat license, not a subscription ladder",
-				body: "zerodot Community is free. A commercial license is $49 one time for one developer, or $199 one time for a small team. You move up when your company grows, not when a workflow gets busy.",
+				body: "zerodot Community is free. A commercial license is $49 one time for one developer, or $199 a year for a small team. You move up when your company grows, not when a workflow gets busy.",
 			},
 			{
 				title: "Open source you can inspect",
@@ -245,7 +245,7 @@ export const alternatives: Alternative[] = [
 			},
 			{
 				title: "No seat or compute-unit math",
-				body: "Windmill prices by builders, non-builders, and workers. A small team can spend more on compute units than on the workflow tool. zerodot has a flat license: $49 or $199 one time, then $999 a year for a larger company.",
+				body: "Windmill prices by builders, non-builders, and workers. A small team can spend more on compute units than on the workflow tool. zerodot has a flat license: $49 one time, $199 a year for a small team, or $999 a year for a larger company.",
 			},
 			{
 				title: "Small install, small server",

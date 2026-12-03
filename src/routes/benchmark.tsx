@@ -13,7 +13,12 @@ import {
 	type Scenario,
 	TOOLS,
 } from "#/lib/benchmark";
-import { breadcrumbJsonLd, jsonLd, seoHead } from "#/lib/seo";
+import {
+	breadcrumbJsonLd,
+	jsonLd,
+	seoHead,
+	techArticleJsonLd,
+} from "#/lib/seo";
 
 export const Route = createFileRoute("/benchmark")({
 	head: () => ({
@@ -29,6 +34,15 @@ export const Route = createFileRoute("/benchmark")({
 					{ name: "Home", path: "/" },
 					{ name: "Benchmark", path: "/benchmark" },
 				]),
+			),
+			jsonLd(
+				techArticleJsonLd({
+					headline: "Benchmark: zerodot vs n8n and Windmill",
+					description:
+						"zerodot, n8n, and Windmill on a 1 vCPU server: webhook throughput, latency, cold start, and memory. See the numbers, the method, and the trade-offs.",
+					path: "/benchmark",
+					datePublished: "2026-10-30",
+				}),
 			),
 		],
 	}),
@@ -286,7 +300,14 @@ function BenchmarkPage() {
 					</header>
 					<p>
 						Numbers are only part of it. Compare license, hosting, and pricing
-						model with <Link to="/alternatives">the alternatives pages</Link>.
+						model with <Link to="/alternatives">the alternatives pages</Link>,
+						inspect <Link to="/pricing">commercial license tiers</Link>, browse
+						all <Link to="/nodes">177 built-in and add-on nodes</Link>, or
+						follow the{" "}
+						<Link to="/docs/$slug" params={{ slug: "install" }}>
+							server install guide
+						</Link>
+						.
 					</p>
 				</section>
 			</main>

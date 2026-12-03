@@ -116,3 +116,51 @@ export function breadcrumbJsonLd(
 		})),
 	};
 }
+
+/** TechArticle structured data for docs, benchmarks, and technical reference pages. */
+export function techArticleJsonLd(opts: {
+	headline: string;
+	description: string;
+	path: string;
+	datePublished?: string;
+}): Record<string, unknown> {
+	const url = absoluteUrl(opts.path);
+	return {
+		"@context": "https://schema.org",
+		"@type": "TechArticle",
+		headline: opts.headline,
+		description: opts.description,
+		url,
+		mainEntityOfPage: url,
+		...(opts.datePublished ? { datePublished: opts.datePublished } : {}),
+		author: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+		publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+	};
+}
+
+/** CollectionPage + ItemList structured data for category and hub pages. */
+export function collectionJsonLd(opts: {
+	name: string;
+	description: string;
+	path: string;
+	items: { name: string; path: string }[];
+}): Record<string, unknown> {
+	const url = absoluteUrl(opts.path);
+	return {
+		"@context": "https://schema.org",
+		"@type": "CollectionPage",
+		name: opts.name,
+		description: opts.description,
+		url,
+		mainEntity: {
+			"@type": "ItemList",
+			numberOfItems: opts.items.length,
+			itemListElement: opts.items.map((item, i) => ({
+				"@type": "ListItem",
+				position: i + 1,
+				name: item.name,
+				url: absoluteUrl(item.path),
+			})),
+		},
+	};
+}

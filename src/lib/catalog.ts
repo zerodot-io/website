@@ -99,3 +99,26 @@ export const topicOf = (node: NodeEntry) =>
 			node.pkg.categories[0] ??
 			"other")
 		: groupOf(node);
+
+/** All topic ids a node belongs to (including secondary package categories). */
+export const topicsOf = (node: NodeEntry): string[] =>
+	node.pkg
+		? node.pkg.categories.length
+			? node.pkg.categories.map((id) => SAME_TOPIC[id] ?? id)
+			: ["other"]
+		: [groupOf(node)];
+
+/** Every individual node (core + all package nodes) belonging to a topic. */
+export function nodesInTopic(topicId: string): Item[] {
+	return allNodes
+		.filter((n) => topicsOf(n).includes(topicId))
+		.map((n) => ({
+			key: n.type,
+			label: n.label,
+			description: n.description,
+			node: n,
+			topics: topicsOf(n),
+			text: `${n.label} ${n.description} ${n.type}`.toLowerCase(),
+			pkg: n.pkg,
+		}));
+}

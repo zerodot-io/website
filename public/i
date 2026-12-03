@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-only
+# Short installer: curl -fsSL https://zerodot.io/i | sudo bash
+# Options pass through: ... | sudo bash -s zerodot.example.com
+#
+# install.sh cannot run from a pipe: a command inside it can read the rest of
+# the script from stdin. So download the full file first, then run it.
+# The braces make bash read this whole file before it runs a line.
+{
+	set -euo pipefail
+	file=$(mktemp)
+	trap 'rm -f "$file"' EXIT
+	curl -fsSL https://zerodot.io/install.sh -o "$file"
+	if (: </dev/tty) 2>/dev/null; then
+		bash "$file" "$@" </dev/tty
+	else
+		bash "$file" "$@" </dev/null
+	fi
+	exit
+}

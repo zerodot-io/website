@@ -60,14 +60,14 @@ These scripts refresh the data files in `src/data`:
 
 The page is `src/routes/pricing.tsx`.
 
-- `TIERS` lists the paid license tiers. Each tier has a `checkout` link to a Polar checkout page.
+- `TIERS` in `src/lib/pricing.ts` lists the paid license tiers. Each tier has a `href` link to a Polar checkout page. A tier with a monthly plan also has `monthly`.
 - `DETAILS` lists the questions in the accordion. All items are open at first.
 - The accordion is `src/components/Accordion.tsx`. It uses [Base UI](https://base-ui.com).
 
 To change a price or a tier:
 
 1. Change the product in Polar.
-2. Change `TIERS` and `DETAILS` in `pricing.tsx`.
+2. Change `TIERS` in `src/lib/pricing.ts`, `DETAILS` and `PRICING_FAQ` in `pricing.tsx`, and the prices in `src/lib/alternatives.ts`.
 3. Change the tier table in `COMMERCIAL-LICENSE.md` and `README.md` in the zerodot repo.
 
 Each Polar license product gives the shared Discord `Community` role and a Discord role for its tier.

@@ -1,17 +1,17 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
 @import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
   --color-ink: #0a0a0a;
   --color-gray-1: #737373;
   --color-gray-2: #e5e5e5;
   --color-paper: #ffffff;
-  --color-accent: #ff6900;
+  --color-accent: #10b981;
 }
 
 :root {
@@ -959,7 +959,7 @@ code,
 
 @media (hover: hover) and (pointer: fine) {
   .node-row:hover {
-    background: var(--color-orange-50);
+    background: #ecfdf5;
   }
 
   .node-row:hover .tile {
@@ -1389,7 +1389,7 @@ h2 .sub {
    ===================================================================== */
 
 :root {
-  --accent-text: #c2410c;
+  --accent-text: #047857;
   --line: color-mix(in oklab, var(--color-ink) 8%, transparent);
   --soft: #fafafa;
   --body-2: #525252;
@@ -2122,7 +2122,7 @@ h2 .sub {
 }
 
 .dark .eyebrow {
-  color: #ff8a3d;
+  color: #34d399;
 }
 
 .dark h2 {
@@ -2984,7 +2984,7 @@ h2 .sub {
   flex-shrink: 0;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #fff3e8;
+  background: #ecfdf5;
   color: var(--accent-text);
   font-size: 12px;
   font-style: normal;
@@ -3890,7 +3890,7 @@ code.meta-chip {
   padding: 12px 16px;
   border-left: 3px solid var(--color-accent);
   border-radius: 0 8px 8px 0;
-  background: #fff7f0;
+  background: #ecfdf5;
 }
 
 .doc-edit {
@@ -4190,8 +4190,8 @@ code.meta-chip {
 
 .tiers .tier-wide {
   grid-column: 1 / -1;
-  border-color: #ffd9b8;
-  background: #fff4e8;
+  border-color: var(--color-accent);
+  background: #ecfdf5;
 }
 
 @media (min-width: 760px) {
@@ -4229,6 +4229,33 @@ code.meta-chip {
   .doc-cards.tiers {
     grid-template-columns: 1fr;
   }
+}
+
+.billing {
+  display: flex;
+  width: fit-content;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.billing button {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--body-2);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.billing button[aria-pressed="true"] {
+  background: var(--color-gray-2);
+  font-weight: 600;
 }
 
 /* ---------- accordion ---------- */
@@ -4882,4 +4909,158 @@ code.meta-chip {
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.55;
+}
+
+/* =====================================================================
+   v3: shared chrome that matches the workflow home page
+   ===================================================================== */
+
+/* page heads: the quiet dot canvas, no gradient wedge */
+.sub-band::before {
+  display: block;
+}
+
+.nav-links .nav-cta,
+.nav-mobile .nav-cta,
+.btn-pill {
+  border-radius: 12px;
+}
+
+.cat-card,
+.node-card,
+.doc-card,
+.compare-card,
+.bench-chart,
+.accordion-item {
+  border-radius: 16px;
+}
+
+.cat-card,
+.node-card,
+.doc-card,
+.compare-card {
+  border: 2px solid var(--color-gray-2);
+}
+
+/* footer: each link group is a node, and all lines end at the maker */
+.site-foot {
+  padding-bottom: 72px;
+}
+
+.site-foot-in {
+  display: grid;
+  max-width: 808px;
+  margin-inline: auto;
+  padding: 72px 24px 0;
+}
+
+.page .site-foot-in {
+  padding-inline: 0;
+}
+
+.site-foot nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.site-foot nav div {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 10px;
+  padding: 20px;
+  border: 2px solid var(--color-gray-2);
+  border-radius: 16px;
+  background: var(--color-paper);
+}
+
+.site-foot nav b {
+  font-weight: 700;
+}
+
+.site-foot nav a {
+  color: #5c5c5c;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+/* the outer lines meet the middle of the first and third node */
+.site-wires {
+  position: relative;
+  height: 48px;
+  margin: 0 calc((100% - 32px) / 6 - 1px) 48px;
+  border: 2px solid #10b981;
+  border-top: 0;
+  border-radius: 0 0 20px 20px;
+}
+
+.site-wires::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 94px;
+  border-left: 2px solid #10b981;
+  translate: -50% 0;
+}
+
+.site-wires i {
+  position: absolute;
+  top: 88px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #10b981;
+  translate: -50% 0;
+}
+
+.site-maker {
+  display: flex;
+  justify-self: center;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border: 2px solid #10b981;
+  border-radius: 999px;
+  background: var(--color-paper);
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease;
+}
+
+.site-maker:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-foot nav a:hover {
+    color: var(--color-ink);
+  }
+  .site-maker:hover {
+    background: #ecfdf5;
+  }
+}
+
+@media (max-width: 720px) {
+  .site-foot nav {
+    grid-template-columns: 1fr 1fr;
+  }
+  .site-foot nav div:last-child {
+    grid-column: 1 / -1;
+  }
+  .site-wires {
+    width: 2px;
+    margin: 0 auto 48px;
+    border: 0;
+    background: #10b981;
+  }
+  .site-wires::before {
+    display: none;
+  }
+  .site-wires i {
+    top: auto;
+    bottom: -6px;
+  }
 }

@@ -13,7 +13,13 @@ import {
 	isTrigger,
 	type NodeEntry,
 } from "#/lib/nodes";
-import { breadcrumbJsonLd, clampDescription, jsonLd, seoHead } from "#/lib/seo";
+import {
+	breadcrumbJsonLd,
+	clampDescription,
+	jsonLd,
+	seoHead,
+	techArticleJsonLd,
+} from "#/lib/seo";
 import { NODES_REPO } from "#/lib/site";
 
 export const Route = createFileRoute("/nodes/$slug")({
@@ -32,15 +38,23 @@ export const Route = createFileRoute("/nodes/$slug")({
 						: `${node.label} is a built-in node for zerodot, self-hosted workflow automation. ${node.description}.`,
 				)
 			: "A node for zerodot, self-hosted workflow automation.";
+		const path = `/nodes/${params.slug}`;
 		return {
-			...seoHead({ title, description, path: `/nodes/${params.slug}` }),
+			...seoHead({ title, description, path }),
 			scripts: [
 				jsonLd(
 					breadcrumbJsonLd([
 						{ name: "Home", path: "/" },
 						{ name: "Nodes", path: "/nodes" },
-						{ name: node?.label ?? "Node", path: `/nodes/${params.slug}` },
+						{ name: node?.label ?? "Node", path },
 					]),
+				),
+				jsonLd(
+					techArticleJsonLd({
+						headline: title,
+						description,
+						path,
+					}),
 				),
 			],
 		};
@@ -226,7 +240,10 @@ function NodePage() {
 			i.pkg?.name !== pkg?.name &&
 			!siblings.some((s) => s.key === i.key),
 	);
-	const related = [...siblings, ...sameTopic].slice(0, 6);
+	const related =
+		pkg && siblings.length >= 6
+			? siblings
+			: [...siblings, ...sameTopic].slice(0, 6);
 	const relatedTitle =
 		siblings.length > 0 && pkg
 			? `More in ${pkg.label}`
@@ -240,7 +257,7 @@ function NodePage() {
 						<nav className="crumb" aria-label="Breadcrumb">
 							<Link to="/nodes">Nodes</Link>
 							<ChevronRight aria-hidden strokeWidth={2} />
-							<Link to="/nodes" search={{ topic }}>
+							<Link to="/nodes/topic/$topic" params={{ topic }}>
 								{topicTitle}
 							</Link>
 						</nav>
@@ -333,7 +350,11 @@ function NodePage() {
 								<>
 									<p>
 										This node can use these saved logins. zerodot keeps each one
-										encrypted.
+										encrypted. See{" "}
+										<Link to="/docs/$slug" params={{ slug: "use-credentials" }}>
+											the credentials guide
+										</Link>
+										.
 									</p>
 									<span className="port-chips">
 										{node.credentialTypes.map((c) => (
@@ -347,6 +368,45 @@ function NodePage() {
 							)}
 						</section>
 					)}
+
+					<section className="doc-block" aria-labelledby="node-guides">
+						<h2 id="node-guides">Next steps with zerodot</h2>
+						<p>
+							{pkg ? (
+								<>
+									Learn how to manage add-on packages in the{" "}
+									<Link
+										to="/docs/$slug"
+										params={{ slug: "install-node-packages" }}
+									>
+										install node packages guide
+									</Link>
+									, or{" "}
+								</>
+							) : (
+								<>
+									Learn how all built-in steps work in the{" "}
+									<Link to="/docs/$slug" params={{ slug: "use-core-nodes" }}>
+										core nodes guide
+									</Link>
+									, or{" "}
+								</>
+							)}
+							browse all{" "}
+							<Link to="/nodes/topic/$topic" params={{ topic }}>
+								{topicTitle} nodes
+							</Link>
+							. Ready to self-host? Read the{" "}
+							<Link to="/docs/$slug" params={{ slug: "quick-start" }}>
+								quick start
+							</Link>{" "}
+							or{" "}
+							<Link to="/alternatives">
+								compare zerodot with n8n and Zapier
+							</Link>
+							.
+						</p>
+					</section>
 				</div>
 
 				<aside className="glance" aria-label="At a glance">
@@ -358,7 +418,7 @@ function NodePage() {
 						<div>
 							<dt>Topic</dt>
 							<dd>
-								<Link to="/nodes" search={{ topic }}>
+								<Link to="/nodes/topic/$topic" params={{ topic }}>
 									{topicTitle}
 								</Link>
 							</dd>

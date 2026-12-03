@@ -4,7 +4,14 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { SiteFooter, SubHero } from "#/components/Site";
 import { DOC_GROUPS, docs, findDoc, getGroupSubgroups } from "#/lib/docs";
-import { breadcrumbJsonLd, clampDescription, jsonLd, seoHead } from "#/lib/seo";
+import {
+	breadcrumbJsonLd,
+	clampDescription,
+	jsonLd,
+	seoHead,
+	techArticleJsonLd,
+} from "#/lib/seo";
+import { docSiloLinks } from "#/lib/silo";
 
 export const Route = createFileRoute("/docs/$slug")({
 	loader: ({ params }) => {
@@ -21,8 +28,9 @@ export const Route = createFileRoute("/docs/$slug")({
 					`${loaderData.summary} zerodot is self-hosted workflow automation with core nodes built in.`,
 				)
 			: "Install, run, and operate zerodot, self-hosted workflow automation.";
+		const path = `/docs/${params.slug}`;
 		return {
-			...seoHead({ title, description, path: `/docs/${params.slug}` }),
+			...seoHead({ title, description, path }),
 			scripts: [
 				jsonLd(
 					breadcrumbJsonLd([
@@ -30,9 +38,16 @@ export const Route = createFileRoute("/docs/$slug")({
 						{ name: "Docs", path: "/docs" },
 						{
 							name: loaderData?.title ?? "Doc",
-							path: `/docs/${params.slug}`,
+							path,
 						},
 					]),
+				),
+				jsonLd(
+					techArticleJsonLd({
+						headline: loaderData?.title ?? "zerodot documentation",
+						description,
+						path,
+					}),
 				),
 			],
 		};
@@ -72,6 +87,7 @@ function DocPage() {
 	const index = docs.findIndex((d) => d.slug === doc.slug);
 	const prev = docs[index - 1];
 	const next = docs[index + 1];
+	const siloLinks = docSiloLinks(doc.slug, doc.group);
 
 	if (prevGroup !== doc.group) {
 		setPrevGroup(doc.group);
@@ -205,6 +221,28 @@ function DocPage() {
 							<ChevronRight aria-hidden strokeWidth={2} />
 						</a>
 					</p>
+
+					<section className="node-group" aria-labelledby="doc-related">
+						<header>
+							<h2 id="doc-related">Related on zerodot</h2>
+						</header>
+						<div className="compare-cards">
+							{siloLinks.map((link) => (
+								<Link
+									key={`${link.to}-${link.label}`}
+									to={link.to as "/nodes"}
+									params={link.params as never}
+									className="compare-card"
+								>
+									<span className="compare-card-head">
+										<b>{link.label}</b>
+										<ChevronRight aria-hidden strokeWidth={2} />
+									</span>
+									{link.note && <p>{link.note}</p>}
+								</Link>
+							))}
+						</div>
+					</section>
 
 					<nav className="doc-pager" aria-label="Next and previous">
 						{prev ? (

@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "rsbuild dev --port 3000",
     "generate-routes": "rsbuild build",
-    "build": "rsbuild build && node scripts/clean-sitemap.mjs && node scripts/fetch-install.mjs",
+    "build": "rsbuild build && node scripts/clean-sitemap.mjs && node scripts/redirect-old-slugs.mjs && node scripts/fetch-install.mjs",
     "start": "srvx --prod -s ../client dist/server/index.js",
     "preview": "rsbuild preview",
     "format": "biome format",

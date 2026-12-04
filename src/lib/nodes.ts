@@ -91,8 +91,12 @@ export const allNodes: NodeEntry[] = [...coreEntries, ...packageEntries];
 
 export const isTrigger = (n: NodeEntry) => n.category === "trigger";
 
+/** `mailcheap.api` is `/nodes/mailcheap`: the `.api` suffix stays out of URLs. */
 export const slugOf = (n: { type: string }) =>
-	n.type.toLowerCase().replace(/[._]/g, "-");
+	n.type
+		.toLowerCase()
+		.replace(/\.api(\.node)?$/, "")
+		.replace(/[._]/g, "-");
 
 export const findNode = (slug: string) =>
 	allNodes.find((n) => slugOf(n) === slug);

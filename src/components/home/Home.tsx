@@ -71,6 +71,7 @@ import {
 	COUNTS,
 	CopyButton,
 	HEADLINE,
+	HOME_PRODUCT_FAQ,
 	LEDE,
 	LEFT_OUT,
 	METRICS,
@@ -240,48 +241,24 @@ const LIMITS = [
 	["30 days", "of real runs are kept"],
 ] as const;
 
+const PRODUCT_FAQ_ICONS = [
+	Blocks,
+	PlugZap,
+	Bot,
+	Network,
+	Users,
+	Clock,
+	ShieldCheck,
+] as const;
+
 const FAQ_GROUPS = [
 	{
 		id: "product",
 		label: "Product",
 		icon: Blocks,
-		items: [
-			[
-				Blocks,
-				"What is a node?",
-				"A node is one step of a workflow. You connect nodes on a canvas.",
-			],
-			[
-				PlugZap,
-				"How do I add an integration?",
-				"Open System, then Nodes, and click Install. You do not restart anything.",
-			],
-			[
-				Bot,
-				"Can I use AI agent steps?",
-				"Yes. Install the add-on package @zerodot/ai-agent.",
-			],
-			[
-				Network,
-				"Can other apps run my workflows?",
-				"Yes. zerodot has a built-in API and MCP connection. A key controls what each app can do.",
-			],
-			[
-				Users,
-				"Can two people edit at the same time?",
-				"No. One person edits at a time.",
-			],
-			[
-				Clock,
-				"How long are runs kept?",
-				"Test runs are kept for 7 days. Real runs are kept for 30 days. You can change this in the settings file.",
-			],
-			[
-				ShieldCheck,
-				"Does zerodot send my data to you?",
-				"Your workflows and credentials stay on your server. If you send feedback in the app, it includes your name and email. You can turn off the feedback widget and the update check.",
-			],
-		],
+		items: HOME_PRODUCT_FAQ.map(
+			(item, i) => [PRODUCT_FAQ_ICONS[i] ?? Blocks, item.q, item.a] as const,
+		),
 	},
 	{
 		id: "install",

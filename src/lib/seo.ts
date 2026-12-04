@@ -60,7 +60,7 @@ export const organizationJsonLd = {
 	"@type": "Organization",
 	name: SITE_NAME,
 	url: SITE_URL,
-	logo: `${SITE_URL}/favicon.svg`,
+	logo: `${SITE_URL}/apple-touch-icon.png`,
 	sameAs: [REPO],
 };
 
@@ -71,6 +71,14 @@ export const websiteJsonLd = {
 	url: SITE_URL,
 	description: DEFAULT_DESCRIPTION,
 	publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+	potentialAction: {
+		"@type": "SearchAction",
+		target: {
+			"@type": "EntryPoint",
+			urlTemplate: `${SITE_URL}/nodes?q={search_term_string}`,
+		},
+		"query-input": "required name=search_term_string",
+	},
 };
 
 export const softwareJsonLd = {

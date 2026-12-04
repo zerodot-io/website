@@ -62,6 +62,7 @@ export type NodeEntry = {
 	iconUrl?: string;
 	/** Core nodes only. The catalog has no port data for package nodes. */
 	ports?: NodeInfo["ports"];
+	actions?: string[];
 	fields: NodeField[];
 	credentialTypes: string[];
 	/** Set for package nodes. */

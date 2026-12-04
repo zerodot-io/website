@@ -5,7 +5,7 @@ import { Grid } from "#/components/NodeCard";
 import { NodeIconOnly, NodeTile } from "#/components/NodeTile";
 import { SiteFooter, SubHero } from "#/components/Site";
 import nodeDocs from "#/data/node-docs.json";
-import { type Item, items, titleOf, topicOf } from "#/lib/catalog";
+import { type Item, items, titleOf, topicOf, topicsOf } from "#/lib/catalog";
 import {
 	allNodes,
 	findNode,
@@ -20,7 +20,8 @@ import {
 	seoHead,
 	techArticleJsonLd,
 } from "#/lib/seo";
-import { NODES_REPO } from "#/lib/site";
+import { NODES_REPO, REPO } from "#/lib/site";
+import { nodeSiloLinks } from "#/lib/silo";
 
 export const Route = createFileRoute("/nodes/$slug")({
 	loader: ({ params }) => {
@@ -30,12 +31,14 @@ export const Route = createFileRoute("/nodes/$slug")({
 	},
 	head: ({ loaderData, params }) => {
 		const node = loaderData;
+		const topic = node ? topicOf(node) : "other";
+		const topicTitle = titleOf(topic);
 		const title = node ? `${node.label} node | zerodot` : "Node | zerodot";
 		const description = node
 			? clampDescription(
 					node.pkg
 						? `${node.label} is a ${node.pkg.label} node for zerodot, self-hosted workflow automation. ${node.description}.`
-						: `${node.label} is a built-in node for zerodot, self-hosted workflow automation. ${node.description}.`,
+						: `${node.label} is a built-in ${topicTitle.toLowerCase()} node for zerodot, self-hosted workflow automation. ${node.description}.`,
 				)
 			: "A node for zerodot, self-hosted workflow automation.";
 		const path = `/nodes/${params.slug}`;
@@ -46,12 +49,15 @@ export const Route = createFileRoute("/nodes/$slug")({
 					breadcrumbJsonLd([
 						{ name: "Home", path: "/" },
 						{ name: "Nodes", path: "/nodes" },
+						...(node
+							? [{ name: topicTitle, path: `/nodes/topic/${topic}` }]
+							: []),
 						{ name: node?.label ?? "Node", path },
 					]),
 				),
 				jsonLd(
 					techArticleJsonLd({
-						headline: title,
+						headline: node ? `${node.label} node` : "zerodot node",
 						description,
 						path,
 					}),
@@ -219,6 +225,12 @@ function NodePage() {
 	const pkg = node.pkg;
 	const topic = topicOf(node);
 	const topicTitle = titleOf(topic);
+	const allTopicIds = [
+		...new Set([
+			...topicsOf(node),
+			...(pkg && isTrigger(node) ? ["trigger"] : []),
+		]),
+	];
 	const doc = nodeDocs.nodes[node.type as keyof typeof nodeDocs.nodes];
 	const credentialDoc = pkg
 		? nodeDocs.packages[pkg.name as keyof typeof nodeDocs.packages]?.credential
@@ -248,6 +260,10 @@ function NodePage() {
 		siblings.length > 0 && pkg
 			? `More in ${pkg.label}`
 			: `More in ${topicTitle}`;
+	const siloLinks = nodeSiloLinks(node, topic, topicTitle);
+	const sourceUrl = pkg
+		? `${NODES_REPO}/tree/main/packages/${pkg.name.replace(/^@zerodot\//, "")}`
+		: REPO;
 
 	return (
 		<>
@@ -268,7 +284,7 @@ function NodePage() {
 							<span className="meta-chip">
 								{pkg ? `v${pkg.version}` : "Built in"}
 							</span>
-							<a className="link-arrow" href={NODES_REPO}>
+							<a className="link-arrow" href={sourceUrl} rel="noreferrer">
 								Source
 								<ChevronRight aria-hidden strokeWidth={2} />
 							</a>
@@ -307,7 +323,45 @@ function NodePage() {
 					{doc && (
 						<section className="doc-block" aria-labelledby="how">
 							<h2 id="how">How it works</h2>
+							{pkg && (
+								<p>
+									<b>{node.label}</b> (<code>{node.type}</code>) is{" "}
+									{isTrigger(node)
+										? "a trigger node"
+										: "an action node"}{" "}
+									in the <b>{pkg.label}</b> package ({pkg.name}):{" "}
+									{node.description}.
+								</p>
+							)}
 							<SyncedHtml html={doc} />
+						</section>
+					)}
+
+					{!doc && !pkg && (
+						<section className="doc-block" aria-labelledby="role">
+							<h2 id="role">How it fits in a workflow</h2>
+							<p>
+								<b>{node.label}</b> (<code>{node.type}</code>) is a built-in{" "}
+								<Link to="/nodes/topic/$topic" params={{ topic }}>
+									{topicTitle.toLowerCase()}
+								</Link>{" "}
+								step included with every zerodot server—no package install
+								required.{" "}
+								{isTrigger(node)
+									? "Place it at the start of a workflow to begin a run."
+									: "Connect it after a trigger or any earlier step on the canvas."}
+							</p>
+						</section>
+					)}
+
+					{node.actions && node.actions.length > 0 && (
+						<section className="doc-block" aria-labelledby="actions">
+							<h2 id="actions">Supported operations</h2>
+							<ul className="compare-list">
+								{node.actions.map((action) => (
+									<li key={action}>{action}</li>
+								))}
+							</ul>
 						</section>
 					)}
 
@@ -370,42 +424,23 @@ function NodePage() {
 					)}
 
 					<section className="doc-block" aria-labelledby="node-guides">
-						<h2 id="node-guides">Next steps with zerodot</h2>
-						<p>
-							{pkg ? (
-								<>
-									Learn how to manage add-on packages in the{" "}
-									<Link
-										to="/docs/$slug"
-										params={{ slug: "install-node-packages" }}
-									>
-										install node packages guide
-									</Link>
-									, or{" "}
-								</>
-							) : (
-								<>
-									Learn how all built-in steps work in the{" "}
-									<Link to="/docs/$slug" params={{ slug: "use-core-nodes" }}>
-										core nodes guide
-									</Link>
-									, or{" "}
-								</>
-							)}
-							browse all{" "}
-							<Link to="/nodes/topic/$topic" params={{ topic }}>
-								{topicTitle} nodes
-							</Link>
-							. Ready to self-host? Read the{" "}
-							<Link to="/docs/$slug" params={{ slug: "quick-start" }}>
-								quick start
-							</Link>{" "}
-							or{" "}
-							<Link to="/alternatives">
-								compare zerodot with n8n and Zapier
-							</Link>
-							.
-						</p>
+						<h2 id="node-guides">Guides and related hubs</h2>
+						<div className="compare-cards">
+							{siloLinks.map((link) => (
+								<Link
+									key={`${link.to}-${link.label}`}
+									to={link.to as "/nodes"}
+									params={link.params as never}
+									className="compare-card"
+								>
+									<span className="compare-card-head">
+										<b>{link.label}</b>
+										<ChevronRight aria-hidden strokeWidth={2} />
+									</span>
+									{link.note && <p>{link.note}</p>}
+								</Link>
+							))}
+						</div>
 					</section>
 				</div>
 
@@ -416,11 +451,16 @@ function NodePage() {
 							<dd>{pkg ? "Install from the editor" : "Built in"}</dd>
 						</div>
 						<div>
-							<dt>Topic</dt>
+							<dt>{allTopicIds.length > 1 ? "Topics" : "Topic"}</dt>
 							<dd>
-								<Link to="/nodes/topic/$topic" params={{ topic }}>
-									{topicTitle}
-								</Link>
+								{allTopicIds.map((tId, i) => (
+									<span key={tId}>
+										{i > 0 && ", "}
+										<Link to="/nodes/topic/$topic" params={{ topic: tId }}>
+											{titleOf(tId)}
+										</Link>
+									</span>
+								))}
 							</dd>
 						</div>
 						{node.ports && (

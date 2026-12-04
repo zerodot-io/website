@@ -247,6 +247,19 @@ function AlternativePage() {
 						<li>
 							<Link to="/benchmark">Our benchmark and method</Link>
 						</li>
+						<li>
+							<Link to="/pricing">Commercial license and AGPL-3.0 terms</Link>
+						</li>
+						<li>
+							<Link to="/docs/$slug" params={{ slug: "install" }}>
+								Linux server install guide
+							</Link>
+						</li>
+						<li>
+							<Link to="/nodes/topic/$topic" params={{ topic: "ai" }}>
+								AI agent &amp; MCP nodes
+							</Link>
+						</li>
 					</ul>
 				</footer>
 			</main>

@@ -7,14 +7,21 @@ import {
 	type ComparisonFacts,
 	US,
 } from "#/lib/alternatives";
-import { breadcrumbJsonLd, jsonLd, seoHead } from "#/lib/seo";
+import {
+	breadcrumbJsonLd,
+	collectionJsonLd,
+	jsonLd,
+	seoHead,
+} from "#/lib/seo";
+
+const altDescription =
+	"Compare zerodot with n8n, Zapier, Windmill, and Activepieces: license, self-hosting, pricing meter, and workflow style, checked in November 2026.";
 
 export const Route = createFileRoute("/alternatives/")({
 	head: () => ({
 		...seoHead({
 			title: "Self-hosted automation alternatives compared | zerodot",
-			description:
-				"Compare zerodot with n8n, Zapier, Windmill, and Activepieces: license, self-hosting, pricing meter, and workflow style, checked in November 2026.",
+			description: altDescription,
 			path: "/alternatives",
 		}),
 		scripts: [
@@ -23,6 +30,17 @@ export const Route = createFileRoute("/alternatives/")({
 					{ name: "Home", path: "/" },
 					{ name: "Alternatives", path: "/alternatives" },
 				]),
+			),
+			jsonLd(
+				collectionJsonLd({
+					name: "zerodot alternatives compared",
+					description: altDescription,
+					path: "/alternatives",
+					items: alternatives.map((alt) => ({
+						name: `${alt.name} alternative`,
+						path: `/alternatives/${alt.slug}`,
+					})),
+				}),
 			),
 		],
 	}),

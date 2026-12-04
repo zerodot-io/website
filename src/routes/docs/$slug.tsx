@@ -25,7 +25,7 @@ export const Route = createFileRoute("/docs/$slug")({
 			: "Docs | zerodot";
 		const description = loaderData
 			? clampDescription(
-					`${loaderData.summary} zerodot is self-hosted workflow automation with core nodes built in.`,
+					`${loaderData.summary} Learn how to configure and run it in zerodot, self-hosted workflow automation.`,
 				)
 			: "Install, run, and operate zerodot, self-hosted workflow automation.";
 		const path = `/docs/${params.slug}`;
@@ -129,10 +129,16 @@ function DocPage() {
 		<>
 			<SubHero>
 				<header className="sub-head doc-head">
-					<Link className="crumb" to="/docs">
-						<ChevronLeft aria-hidden strokeWidth={2} />
-						All docs
-					</Link>
+					<nav className="crumb" aria-label="Breadcrumb">
+						<Link to="/docs">Docs</Link>
+						<ChevronRight aria-hidden strokeWidth={2} />
+						<Link
+							to="/docs"
+							hash={doc.group.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
+						>
+							{doc.group}
+						</Link>
+					</nav>
 					<h1>{doc.title}</h1>
 					<p>{doc.summary}</p>
 				</header>

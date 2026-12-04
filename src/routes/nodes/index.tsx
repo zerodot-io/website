@@ -13,10 +13,18 @@ import {
 	titleOf,
 } from "#/lib/catalog";
 import { allNodes, GROUPS, nodes, packages } from "#/lib/nodes";
-import { breadcrumbJsonLd, jsonLd, seoHead } from "#/lib/seo";
+import {
+	breadcrumbJsonLd,
+	collectionJsonLd,
+	jsonLd,
+	seoHead,
+} from "#/lib/seo";
 import { NODES_REPO } from "#/lib/site";
 
 type CatalogSearch = { q?: string; topic?: string };
+
+const catalogTitle = `Nodes and integrations (${allNodes.length} nodes) | zerodot`;
+const catalogDescription = `${allNodes.length} zerodot nodes. ${nodes.length} are built in, and ${allNodes.length - nodes.length} come in ${packages.length} packages you install from the editor in one click.`;
 
 export const Route = createFileRoute("/nodes/")({
 	validateSearch: (s: Record<string, unknown>): CatalogSearch => ({
@@ -25,8 +33,8 @@ export const Route = createFileRoute("/nodes/")({
 	}),
 	head: () => ({
 		...seoHead({
-			title: "Nodes | zerodot",
-			description: `${allNodes.length} zerodot nodes. ${nodes.length} are built in, and ${allNodes.length - nodes.length} come in ${packages.length} packages you install from the editor in one click.`,
+			title: catalogTitle,
+			description: catalogDescription,
 			path: "/nodes",
 		}),
 		scripts: [
@@ -35,6 +43,17 @@ export const Route = createFileRoute("/nodes/")({
 					{ name: "Home", path: "/" },
 					{ name: "Nodes", path: "/nodes" },
 				]),
+			),
+			jsonLd(
+				collectionJsonLd({
+					name: "zerodot node topics",
+					description: catalogDescription,
+					path: "/nodes",
+					items: TOPICS.map((t) => ({
+						name: `${t.title} nodes`,
+						path: `/nodes/topic/${t.id}`,
+					})),
+				}),
 			),
 		],
 	}),
@@ -337,12 +356,23 @@ function NodesPage() {
 
 					<div className="callout">
 						<div>
-							<b>Want to read the code of a node?</b>
+							<b>Build or inspect node packages</b>
 							<p>
-								The nodes that you install live in the zerodot-nodes repository.
+								Read the{" "}
+								<Link to="/docs/$slug" params={{ slug: "create-node-package" }}>
+									node SDK guide
+								</Link>{" "}
+								to build your own, learn how{" "}
+								<Link
+									to="/docs/$slug"
+									params={{ slug: "install-node-packages" }}
+								>
+									one-click package installs
+								</Link>{" "}
+								work, or read the source in zerodot-nodes.
 							</p>
 						</div>
-						<a className="btn btn-dark btn-pill" href={NODES_REPO}>
+						<a className="btn btn-dark btn-pill" href={NODES_REPO} rel="noreferrer">
 							Open zerodot-nodes
 						</a>
 					</div>

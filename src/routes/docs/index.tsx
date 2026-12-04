@@ -2,14 +2,21 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { SiteFooter, SubHero } from "#/components/Site";
 import { DOC_GROUPS, docs, getGroupSubgroups } from "#/lib/docs";
-import { breadcrumbJsonLd, jsonLd, seoHead } from "#/lib/seo";
+import {
+	breadcrumbJsonLd,
+	collectionJsonLd,
+	jsonLd,
+	seoHead,
+} from "#/lib/seo";
+
+const docsDescription =
+	"Install zerodot on Docker or a Linux server, run your first workflow, and learn how webhooks, nodes, credentials, API keys, and scaling work.";
 
 export const Route = createFileRoute("/docs/")({
 	head: () => ({
 		...seoHead({
-			title: "Docs | zerodot",
-			description:
-				"Install zerodot on Docker or a server, run your first workflow, and learn how webhooks, nodes, credentials, and scaling work.",
+			title: "Documentation and self-hosting guides | zerodot",
+			description: docsDescription,
 			path: "/docs",
 		}),
 		scripts: [
@@ -18,6 +25,17 @@ export const Route = createFileRoute("/docs/")({
 					{ name: "Home", path: "/" },
 					{ name: "Docs", path: "/docs" },
 				]),
+			),
+			jsonLd(
+				collectionJsonLd({
+					name: "zerodot documentation",
+					description: docsDescription,
+					path: "/docs",
+					items: docs.map((d) => ({
+						name: d.title,
+						path: `/docs/${d.slug}`,
+					})),
+				}),
 			),
 		],
 	}),
@@ -126,6 +144,54 @@ function DocsHome() {
 						})}
 					</div>
 				</div>
+
+				<section className="node-group" aria-labelledby="docs-explore">
+					<header>
+						<h2 id="docs-explore">Explore more of zerodot</h2>
+					</header>
+					<div className="compare-cards">
+						<Link to="/nodes" className="compare-card">
+							<span className="compare-card-head">
+								<b>Node catalog</b>
+								<ChevronRight aria-hidden strokeWidth={2} />
+							</span>
+							<p>
+								Browse built-in steps and installable service integrations by
+								topic.
+							</p>
+						</Link>
+						<Link to="/benchmark" className="compare-card">
+							<span className="compare-card-head">
+								<b>1 vCPU server benchmark</b>
+								<ChevronRight aria-hidden strokeWidth={2} />
+							</span>
+							<p>
+								Measured webhook throughput, latency, cold start, and memory vs
+								n8n and Windmill.
+							</p>
+						</Link>
+						<Link to="/alternatives" className="compare-card">
+							<span className="compare-card-head">
+								<b>Compare alternatives</b>
+								<ChevronRight aria-hidden strokeWidth={2} />
+							</span>
+							<p>
+								Compare license, telemetry, and pricing models with n8n, Zapier,
+								Windmill, and Activepieces.
+							</p>
+						</Link>
+						<Link to="/pricing" className="compare-card">
+							<span className="compare-card-head">
+								<b>Pricing and AGPL license</b>
+								<ChevronRight aria-hidden strokeWidth={2} />
+							</span>
+							<p>
+								Free under AGPL-3.0, or commercial licenses when keeping changes
+								private.
+							</p>
+						</Link>
+					</div>
+				</section>
 			</main>
 
 			<div className="page">

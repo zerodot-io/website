@@ -4,7 +4,13 @@ import { useState } from "react";
 import { Accordion, type AccordionEntry } from "#/components/Accordion";
 import { SiteFooter, SubHero } from "#/components/Site";
 import { BILLING, type Billing, planOf, TIERS } from "#/lib/pricing";
-import { breadcrumbJsonLd, faqJsonLd, jsonLd, seoHead } from "#/lib/seo";
+import {
+	breadcrumbJsonLd,
+	faqJsonLd,
+	jsonLd,
+	seoHead,
+	SITE_URL,
+} from "#/lib/seo";
 import { LICENSE_URL, REPO } from "#/lib/site";
 
 export const Route = createFileRoute("/pricing")({
@@ -26,18 +32,34 @@ export const Route = createFileRoute("/pricing")({
 				"@context": "https://schema.org",
 				"@type": "Product",
 				name: "zerodot commercial license",
+				image: `${SITE_URL}/og.png`,
 				description:
 					"A commercial license for zerodot, self-hosted workflow automation, for teams that want to keep their changes private.",
 				brand: { "@type": "Brand", name: "zerodot" },
 				offers: TIERS.flatMap((tier) =>
-					[tier, ...(tier.monthly ? [tier.monthly] : [])].map((plan) => ({
-						"@type": "Offer",
-						name: `${tier.name} (${plan.period})`,
-						price: plan.price.replace(/[^0-9.]/g, ""),
-						priceCurrency: "USD",
-						url: plan.href,
-						availability: "https://schema.org/InStock",
-					})),
+					[tier, ...(tier.monthly ? [tier.monthly] : [])].map((plan) => {
+						const numeric = plan.price.replace(/[^0-9.]/g, "");
+						const isStarting = plan.price.toLowerCase().startsWith("from");
+						return {
+							"@type": "Offer",
+							name: `${tier.name} (${plan.period})`,
+							price: numeric,
+							priceCurrency: "USD",
+							...(isStarting
+								? {
+										priceSpecification: {
+											"@type": "UnitPriceSpecification",
+											minPrice: numeric,
+											priceCurrency: "USD",
+										},
+									}
+								: {}),
+							url: plan.href.startsWith("http")
+								? plan.href
+								: `${SITE_URL}/pricing`,
+							availability: "https://schema.org/InStock",
+						};
+					}),
 				),
 			}),
 			jsonLd(faqJsonLd(PRICING_FAQ)),

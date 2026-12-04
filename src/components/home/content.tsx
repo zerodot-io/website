@@ -19,6 +19,37 @@ export const STEPS = [
 	"Open the address that the script shows, and make an account.",
 ];
 
+export const HOME_PRODUCT_FAQ: { q: string; a: string }[] = [
+	{
+		q: "What is a node?",
+		a: "A node is one step of a workflow. You connect nodes on a canvas.",
+	},
+	{
+		q: "How do I add an integration?",
+		a: "Open System, then Nodes, and click Install. You do not restart anything.",
+	},
+	{
+		q: "Can I use AI agent steps?",
+		a: "Yes. Install the add-on package @zerodot/ai-agent.",
+	},
+	{
+		q: "Can other apps run my workflows?",
+		a: "Yes. zerodot has a built-in API and MCP connection. A key controls what each app can do.",
+	},
+	{
+		q: "Can two people edit at the same time?",
+		a: "No. One person edits at a time.",
+	},
+	{
+		q: "How long are runs kept?",
+		a: "Test runs are kept for 7 days. Real runs are kept for 30 days. You can change this in the settings file.",
+	},
+	{
+		q: "Does zerodot send my data to you?",
+		a: "Your workflows and credentials stay on your server. If you send feedback in the app, it includes your name and email. You can turn off the feedback widget and the update check.",
+	},
+];
+
 export const LEFT_OUT = [
 	["A big store of add-ons", "Add only the ones you need."],
 	["Editing together", "One person edits at a time."],

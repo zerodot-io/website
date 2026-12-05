@@ -9,7 +9,6 @@ const GROUPS = [
 		title: "Product",
 		links: [
 			["Nodes", "/nodes"],
-			["AI", "/ai"],
 			["Benchmark", "/benchmark"],
 			["Pricing", "/pricing"],
 			["Alternatives", "/alternatives"],

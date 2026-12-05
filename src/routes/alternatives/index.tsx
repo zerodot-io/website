@@ -7,10 +7,15 @@ import {
 	type ComparisonFacts,
 	US,
 } from "#/lib/alternatives";
-import { breadcrumbJsonLd, collectionJsonLd, jsonLd, seoHead } from "#/lib/seo";
+import {
+	breadcrumbJsonLd,
+	collectionJsonLd,
+	jsonLd,
+	seoHead,
+} from "#/lib/seo";
 
 const altDescription =
-	"Compare zerodot with n8n, Zapier, Windmill, Activepieces, Flowise, and Dify: license, self-hosting, pricing meter, AI agents, and workflow style.";
+	"Compare zerodot with n8n, Zapier, Windmill, and Activepieces: license, self-hosting, pricing meter, and workflow style, checked in November 2026.";
 
 export const Route = createFileRoute("/alternatives/")({
 	head: () => ({
@@ -59,8 +64,8 @@ function AlternativesPage() {
 					<h1>Compare the self-hosted options.</h1>
 					<p>
 						Automation tools look alike until you read the license, the pricing
-						meter, and where the data runs. These are the tools people compare
-						with zerodot, with the facts we checked.
+						meter, and where the data runs. These are the four tools people
+						compare with zerodot, with the facts we checked.
 					</p>
 				</header>
 			</SubHero>

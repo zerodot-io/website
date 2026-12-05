@@ -96,7 +96,6 @@ export function NavLinks() {
 	return (
 		<>
 			<Link to="/nodes">Nodes</Link>
-			<Link to="/ai">AI</Link>
 			<Link to="/docs">Docs</Link>
 			<Link to="/benchmark">Benchmark</Link>
 			<Link to="/pricing">Pricing</Link>

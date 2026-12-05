@@ -29,7 +29,6 @@ export function SiteNav({ onAccent = false }: { onAccent?: boolean }) {
 			<Logo onAccent={onAccent} />
 			<nav className="nav-links" aria-label="Main">
 				<Link to="/nodes">Nodes</Link>
-				<Link to="/ai">AI</Link>
 				<Link to="/docs">Docs</Link>
 				<Link to="/benchmark">Benchmark</Link>
 				<Link to="/pricing">Pricing</Link>
@@ -65,9 +64,6 @@ export function SiteNav({ onAccent = false }: { onAccent?: boolean }) {
 			>
 				<Link to="/nodes" onClick={close}>
 					Nodes
-				</Link>
-				<Link to="/ai" onClick={close}>
-					AI
 				</Link>
 				<Link to="/docs" onClick={close}>
 					Docs

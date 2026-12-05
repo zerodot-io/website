@@ -1,4 +1,4 @@
-// Node URLs once ended in `-api`. GitHub Pages has no server redirects, so write
+// Node URLs once ended in `-api` or `-database`. GitHub Pages has no server redirects, so write
 // a small redirect page at each old address.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 
@@ -8,9 +8,9 @@ const catalog = JSON.parse(
 
 let count = 0;
 for (const { type } of catalog.packages.flatMap((pkg) => pkg.nodes)) {
-	if (!/\.api(\.node)?$/.test(type)) continue;
+	if (!/\.(api(\.node)?|database)$/.test(type)) continue;
 	const old = type.toLowerCase().replace(/[._]/g, "-");
-	const slug = old.replace(/-api(-node)?$/, "");
+	const slug = old.replace(/-(api(-node)?|database)$/, "");
 	const url = `https://zerodot.io/nodes/${slug}`;
 	const dir = new URL(`../dist/client/nodes/${old}/`, import.meta.url);
 	await mkdir(dir, { recursive: true });

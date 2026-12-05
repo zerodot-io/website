@@ -55,22 +55,31 @@ export function jsonLd(data: Record<string, unknown>) {
 	};
 }
 
+export const ORG_ID = `${SITE_URL}/#organization`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+export const SOFTWARE_ID = `${SITE_URL}/#software`;
+
 export const organizationJsonLd = {
 	"@context": "https://schema.org",
 	"@type": "Organization",
+	"@id": ORG_ID,
 	name: SITE_NAME,
 	url: SITE_URL,
-	logo: `${SITE_URL}/apple-touch-icon.png`,
+	logo: {
+		"@type": "ImageObject",
+		url: `${SITE_URL}/apple-touch-icon.png`,
+	},
 	sameAs: [REPO],
 };
 
 export const websiteJsonLd = {
 	"@context": "https://schema.org",
 	"@type": "WebSite",
+	"@id": WEBSITE_ID,
 	name: SITE_NAME,
 	url: SITE_URL,
 	description: DEFAULT_DESCRIPTION,
-	publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+	publisher: { "@id": ORG_ID },
 	potentialAction: {
 		"@type": "SearchAction",
 		target: {
@@ -84,6 +93,7 @@ export const websiteJsonLd = {
 export const softwareJsonLd = {
 	"@context": "https://schema.org",
 	"@type": "SoftwareApplication",
+	"@id": SOFTWARE_ID,
 	name: SITE_NAME,
 	url: SITE_URL,
 	description: DEFAULT_DESCRIPTION,
@@ -91,8 +101,19 @@ export const softwareJsonLd = {
 	operatingSystem: "Linux, macOS, Windows",
 	license: "https://www.gnu.org/licenses/agpl-3.0.html",
 	offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+	publisher: { "@id": ORG_ID },
 	sameAs: [REPO],
 };
+
+/** Wrap multiple Schema.org nodes in a single `@graph`, stripping inner `@context`. */
+export function schemaGraph(
+	nodes: Record<string, unknown>[],
+): Record<string, unknown> {
+	return {
+		"@context": "https://schema.org",
+		"@graph": nodes.map(({ "@context": _ctx, ...rest }) => rest),
+	};
+}
 
 /** FAQPage structured data from question and answer pairs. */
 export function faqJsonLd(
@@ -131,6 +152,10 @@ export function techArticleJsonLd(opts: {
 	description: string;
 	path: string;
 	datePublished?: string;
+	dateModified?: string;
+	keywords?: string[];
+	about?: Record<string, unknown>[];
+	mentions?: Record<string, unknown>[];
 }): Record<string, unknown> {
 	const url = absoluteUrl(opts.path);
 	return {
@@ -139,10 +164,39 @@ export function techArticleJsonLd(opts: {
 		headline: opts.headline,
 		description: opts.description,
 		url,
-		mainEntityOfPage: url,
+		image: `${SITE_URL}/og.png`,
+		mainEntityOfPage: { "@type": "WebPage", "@id": url },
 		...(opts.datePublished ? { datePublished: opts.datePublished } : {}),
-		author: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
-		publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+		...(opts.dateModified ? { dateModified: opts.dateModified } : {}),
+		...(opts.keywords?.length ? { keywords: opts.keywords.join(", ") } : {}),
+		...(opts.about?.length ? { about: opts.about } : {}),
+		...(opts.mentions?.length ? { mentions: opts.mentions } : {}),
+		author: { "@id": ORG_ID },
+		publisher: { "@id": ORG_ID },
+	};
+}
+
+/** HowTo structured data matching visible step-by-step instructions on a page. */
+export function howToJsonLd(opts: {
+	name: string;
+	description: string;
+	path: string;
+	steps: { name: string; text: string }[];
+}): Record<string, unknown> {
+	const url = absoluteUrl(opts.path);
+	return {
+		"@context": "https://schema.org",
+		"@type": "HowTo",
+		name: opts.name,
+		description: opts.description,
+		url,
+		step: opts.steps.map((step, i) => ({
+			"@type": "HowToStep",
+			position: i + 1,
+			name: step.name,
+			text: step.text,
+			url: `${url}#step-${i + 1}`,
+		})),
 	};
 }
 

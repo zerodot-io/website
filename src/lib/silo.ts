@@ -73,6 +73,11 @@ const DOC_GROUP_LINKS: Record<string, SiloLink[]> = {
 	],
 	Guides: [
 		{
+			label: "AI & MCP overview",
+			to: "/ai",
+			note: "Build tool-calling AI agents with Ollama, pgvector, Mem0, and /mcp.",
+		},
+		{
 			label: "Explore all nodes",
 			to: "/nodes",
 			note: "Inspect inputs, outputs, options, and credentials for every node.",
@@ -241,6 +246,11 @@ const DOC_SLUG_OVERRIDES: Record<string, SiloLink[]> = {
 	],
 	"build-with-ai": [
 		{
+			label: "AI & MCP overview",
+			to: "/ai",
+			note: "Workflows, 5 memory backends, Ollama, pgvector RAG, and /mcp.",
+		},
+		{
 			label: "AI & Agent nodes",
 			to: "/nodes/topic/$topic",
 			params: { topic: "ai" },
@@ -253,10 +263,10 @@ const DOC_SLUG_OVERRIDES: Record<string, SiloLink[]> = {
 			note: "An agent that calls tools, memory, and chat models.",
 		},
 		{
-			label: "MCP Call Tool node",
-			to: "/nodes/$slug",
-			params: { slug: "mcp-call-tool" },
-			note: "Connect external MCP servers inside zerodot workflows.",
+			label: "zerodot vs Flowise",
+			to: "/alternatives/$slug",
+			params: { slug: "flowise" },
+			note: "Compare active AGPL-3.0 AI agents against archived Flowise.",
 		},
 	],
 	triggers: [
@@ -387,7 +397,7 @@ const DOC_SLUG_OVERRIDES: Record<string, SiloLink[]> = {
 		{
 			label: "Postgres node",
 			to: "/nodes/$slug",
-			params: { slug: "postgres-database" },
+			params: { slug: "postgres" },
 			note: "Run queries, inserts, and pgvector lookups.",
 		},
 		{
@@ -692,6 +702,11 @@ const TOPIC_DOC_MAP: Record<string, SiloLink[]> = {
 	],
 	ai: [
 		{
+			label: "AI & MCP overview",
+			to: "/ai",
+			note: "See how AI agents, local Ollama models, and /mcp work together.",
+		},
+		{
 			label: "Build with AI & MCP",
 			to: "/docs/$slug",
 			params: { slug: "build-with-ai" },
@@ -776,6 +791,11 @@ const TOPIC_DOC_MAP: Record<string, SiloLink[]> = {
 	],
 	database: [
 		{
+			label: "AI Agent RAG & memory",
+			to: "/ai",
+			note: "Use Postgres pgvector and Postgres Chat Memory with AI Agents.",
+		},
+		{
 			label: "Use credentials",
 			to: "/docs/$slug",
 			params: { slug: "use-credentials" },
@@ -789,6 +809,11 @@ const TOPIC_DOC_MAP: Record<string, SiloLink[]> = {
 		},
 	],
 	developer: [
+		{
+			label: "AI Agents & /mcp server",
+			to: "/ai",
+			note: "Build and test AI agent workflows with Claude Code or Cursor.",
+		},
 		{
 			label: "REST API & MCP overview",
 			to: "/docs/$slug",
@@ -989,7 +1014,22 @@ export function nodeSiloLinks(
 			params: { slug: "core-nodes" },
 			note: "Sandbox limits, expressions, and HTTP request behavior.",
 		});
-	} else if (pkgName === "@zerodot/ai-agent" || pkgName === "@zerodot/ai" || pkgName === "@zerodot/mcp") {
+	} else if (
+		topicId === "ai" ||
+		pkgName === "@zerodot/ai-agent" ||
+		pkgName === "@zerodot/ai" ||
+		pkgName === "@zerodot/mcp" ||
+		pkgName === "@zerodot/mem0" ||
+		pkgName === "@zerodot/supermemory" ||
+		pkgName === "@zerodot/higgsfield" ||
+		node.type === "postgres.memory" ||
+		node.type === "postgres.vectorStore"
+	) {
+		links.push({
+			label: "AI & MCP overview",
+			to: "/ai",
+			note: "Workflows, 13 LLM providers, 5 memory backends, pgvector RAG, and /mcp.",
+		});
 		links.push({
 			label: "Build with AI & MCP",
 			to: "/docs/$slug",

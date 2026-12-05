@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
+import { CompareTable, StackIcon } from "#/components/CompareTable";
 import { SiteFooter, SubHero } from "#/components/Site";
 import {
 	alternatives,
@@ -7,15 +8,10 @@ import {
 	type ComparisonFacts,
 	US,
 } from "#/lib/alternatives";
-import {
-	breadcrumbJsonLd,
-	collectionJsonLd,
-	jsonLd,
-	seoHead,
-} from "#/lib/seo";
+import { breadcrumbJsonLd, collectionJsonLd, jsonLd, seoHead } from "#/lib/seo";
 
 const altDescription =
-	"Compare zerodot with n8n, Zapier, Windmill, and Activepieces: license, self-hosting, pricing meter, and workflow style, checked in November 2026.";
+	"Compare zerodot with n8n, Zapier, Windmill, Activepieces, Flowise, and Dify: license, self-hosting, pricing meter, AI agents, and workflow style.";
 
 export const Route = createFileRoute("/alternatives/")({
 	head: () => ({
@@ -64,8 +60,8 @@ function AlternativesPage() {
 					<h1>Compare the self-hosted options.</h1>
 					<p>
 						Automation tools look alike until you read the license, the pricing
-						meter, and where the data runs. These are the four tools people
-						compare with zerodot, with the facts we checked.
+						meter, and where the data runs. These are the tools people compare
+						with zerodot, with the facts we checked.
 					</p>
 				</header>
 			</SubHero>
@@ -73,32 +69,25 @@ function AlternativesPage() {
 			<main className="page compare-page">
 				<section aria-labelledby="matrix">
 					<h2 id="matrix">At a glance</h2>
-					<div className="compare-table-wrap">
-						<table className="compare-table">
-							<thead>
-								<tr>
-									<th scope="col">Fact</th>
-									<th scope="col">zerodot</th>
-									{alternatives.map((alt) => (
-										<th key={alt.slug} scope="col">
-											{alt.name}
-										</th>
-									))}
-								</tr>
-							</thead>
-							<tbody>
-								{ROWS.map((row) => (
-									<tr key={row.key}>
-										<th scope="row">{row.label}</th>
-										<td className="is-us">{US.facts[row.key]}</td>
-										{alternatives.map((alt) => (
-											<td key={alt.slug}>{alt.facts[row.key]}</td>
-										))}
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
+					<CompareTable
+						firstColLabel="Fact"
+						wide
+						columns={[
+							{ key: "zerodot", label: "zerodot", isUs: true },
+							...alternatives.map((alt) => ({
+								key: alt.slug,
+								label: alt.name,
+							})),
+						]}
+						rows={ROWS.map((row) => ({
+							key: row.key,
+							label: row.label,
+							cells: Object.fromEntries([
+								["zerodot", US.facts[row.key]],
+								...alternatives.map((alt) => [alt.slug, alt.facts[row.key]]),
+							]),
+						}))}
+					/>
 					<p className="compare-note">
 						Vendor facts checked {CHECKED}. Prices change; the linked vendor
 						page is the source of truth.
@@ -118,7 +107,10 @@ function AlternativesPage() {
 								className="compare-card"
 							>
 								<span className="compare-card-head">
-									<b>{alt.name}</b>
+									<span className="cmp-th">
+										<StackIcon stackKey={alt.slug} />
+										<b>{alt.name}</b>
+									</span>
 									<ChevronRight aria-hidden strokeWidth={2} />
 								</span>
 								<p>{alt.lede}</p>

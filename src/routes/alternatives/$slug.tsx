@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CompareTable } from "#/components/CompareTable";
 import { SiteFooter, SubHero } from "#/components/Site";
 import {
 	alternatives,
@@ -7,7 +8,14 @@ import {
 	factRows,
 	findAlternative,
 } from "#/lib/alternatives";
-import { breadcrumbJsonLd, faqJsonLd, jsonLd, seoHead } from "#/lib/seo";
+import {
+	breadcrumbJsonLd,
+	faqJsonLd,
+	howToJsonLd,
+	jsonLd,
+	seoHead,
+	techArticleJsonLd,
+} from "#/lib/seo";
 import { INSTALL_URL } from "#/lib/site";
 
 export const Route = createFileRoute("/alternatives/$slug")({
@@ -18,11 +26,12 @@ export const Route = createFileRoute("/alternatives/$slug")({
 	},
 	head: ({ loaderData, params }) => {
 		const alt = loaderData;
+		const path = `/alternatives/${params.slug}`;
 		return {
 			...seoHead({
 				title: alt?.title ?? "Alternative to zerodot",
 				description: alt?.description ?? "Compare workflow automation tools.",
-				path: `/alternatives/${params.slug}`,
+				path,
 			}),
 			scripts: [
 				jsonLd(
@@ -31,10 +40,32 @@ export const Route = createFileRoute("/alternatives/$slug")({
 						{ name: "Alternatives", path: "/alternatives" },
 						{
 							name: alt?.name ?? "Alternative",
-							path: `/alternatives/${params.slug}`,
+							path,
 						},
 					]),
 				),
+				...(alt
+					? [
+							jsonLd(
+								techArticleJsonLd({
+									headline: alt.h1,
+									description: alt.description,
+									path,
+								}),
+							),
+							jsonLd(
+								howToJsonLd({
+									name: `How to move from ${alt.name} to zerodot`,
+									description: alt.lede,
+									path,
+									steps: alt.move.map((text, idx) => ({
+										name: `Step ${idx + 1}`,
+										text,
+									})),
+								}),
+							),
+						]
+					: []),
 				jsonLd(faqJsonLd(alt?.faq ?? [])),
 			],
 		};
@@ -97,26 +128,21 @@ function AlternativePage() {
 			<main className="page compare-page">
 				<section aria-labelledby="glance">
 					<h2 id="glance">{alt.name} and zerodot, side by side</h2>
-					<div className="compare-table-wrap">
-						<table className="compare-table">
-							<thead>
-								<tr>
-									<th scope="col">Fact</th>
-									<th scope="col">{alt.name}</th>
-									<th scope="col">zerodot</th>
-								</tr>
-							</thead>
-							<tbody>
-								{factRows(alt.facts).map((row) => (
-									<tr key={row.label}>
-										<th scope="row">{row.label}</th>
-										<td>{row.them}</td>
-										<td className="is-us">{row.us}</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
+					<CompareTable
+						firstColLabel="Fact"
+						columns={[
+							{ key: alt.slug, label: alt.name },
+							{ key: "zerodot", label: "zerodot", isUs: true },
+						]}
+						rows={factRows(alt.facts).map((row) => ({
+							key: row.label,
+							label: row.label,
+							cells: {
+								[alt.slug]: row.them,
+								zerodot: row.us,
+							},
+						}))}
+					/>
 					<p className="compare-note">
 						Facts checked {CHECKED}. Prices and license terms can change; the
 						vendor links at the bottom are the source of truth.
@@ -254,6 +280,9 @@ function AlternativePage() {
 							<Link to="/docs/$slug" params={{ slug: "install" }}>
 								Linux server install guide
 							</Link>
+						</li>
+						<li>
+							<Link to="/ai">Build self-hosted AI agents</Link>
 						</li>
 						<li>
 							<Link to="/nodes/topic/$topic" params={{ topic: "ai" }}>

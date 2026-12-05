@@ -1,7 +1,7 @@
 // Build src/data/docs.json from the markdown docs of the zerodot repo and of this repo.
 // Usage: node scripts/sync-docs.mjs [path-to-zerodot-repo]   (default: ../zerodot)
 // Pages with `site: true` come from content/docs in this repo (the self-hosting guides).
-import { readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { Marked } from "marked";
 
@@ -109,9 +109,22 @@ function rewrite(href, fromFile) {
 	return `${BLOB}/${resolved}${hash ? `#${hash}` : ""}`;
 }
 
+const ASSETS = join(SITE_ROOT, "public/docs-assets");
+await mkdir(ASSETS, { recursive: true });
+
+/** Copy a repo image into public/, so the site can serve it. */
+const images = new Map();
+function image(href, fromFile, root) {
+	if (/^(https?:|\/)/.test(href)) return href;
+	const name = basename(href);
+	images.set(name, join(root, fromFile, "..", href));
+	return `/docs-assets/${name}`;
+}
+
 const out = [];
 for (const page of PAGES) {
-	let md = await readFile(join(page.site ? SITE_ROOT : ROOT, page.file), "utf8");
+	const root = page.site ? SITE_ROOT : ROOT;
+	let md = await readFile(join(root, page.file), "utf8");
 	// The README starts with a cover image and a logo title. The site has its own.
 	md = md.replace(/^!\[[^\]]*\]\([^)]*\)\s*/m, "");
 
@@ -129,6 +142,9 @@ for (const page of PAGES) {
 				if (depth <= 3) toc.push({ id, text: html.replace(/<[^>]+>/g, ""), depth });
 				return `<h${depth} id="${id}"><a class="anchor" href="#${id}" aria-hidden="true">#</a>${html}</h${depth}>\n`;
 			},
+			image({ href, text }) {
+				return `<img src="${image(href, page.file, root)}" alt="${text}" loading="lazy">`;
+			},
 			link({ href, title: t, tokens }) {
 				const text = this.parser.parseInline(tokens);
 				const url = rewrite(href, page.file);
@@ -142,6 +158,8 @@ for (const page of PAGES) {
 	const editUrl = `${site ? SITE_BLOB : BLOB}/${page.file}`;
 	out.push({ ...rest, title, html, toc, editUrl });
 }
+
+for (const [name, from] of images) await copyFile(from, join(ASSETS, name));
 
 await writeFile(
 	join(import.meta.dirname, "../src/data/docs.json"),

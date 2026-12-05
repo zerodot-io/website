@@ -809,7 +809,8 @@ export function Home() {
 							runs your JavaScript.
 						</p>
 						<p className="wf-more">
-							<Link to="/nodes">See all nodes and add-ons</Link>
+							<Link to="/nodes">See all nodes and add-ons</Link> ·{" "}
+							<Link to="/ai">Build self-hosted AI agents</Link>
 						</p>
 					</Step>
 

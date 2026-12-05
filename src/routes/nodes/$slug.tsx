@@ -1,6 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Check, ChevronRight, Copy } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { Grid } from "#/components/NodeCard";
 import { NodeIconOnly, NodeTile } from "#/components/NodeTile";
 import { SiteFooter, SubHero } from "#/components/Site";
@@ -180,33 +179,6 @@ const portList = (ports: string[] | undefined, none: string) =>
 		none
 	);
 
-/** The node type, with a button that copies it. */
-function CopyType({ value }: { value: string }) {
-	const [copied, setCopied] = useState(false);
-	useEffect(() => {
-		if (!copied) return;
-		const t = window.setTimeout(() => setCopied(false), 1600);
-		return () => window.clearTimeout(t);
-	}, [copied]);
-	return (
-		<button
-			type="button"
-			className="meta-chip copy-chip"
-			data-copied={copied ? "true" : undefined}
-			aria-label={`Copy ${value}`}
-			onClick={() => {
-				navigator.clipboard?.writeText(value).then(() => setCopied(true));
-			}}
-		>
-			<code>{value}</code>
-			<span className="copy-icons" aria-hidden>
-				<Copy strokeWidth={2} />
-				<Check strokeWidth={2} />
-			</span>
-		</button>
-	);
-}
-
 /** True when synced HTML only says that there is nothing, such as "None." */
 const isEmptyDoc = (html: string | undefined) =>
 	!html || /^none\.?$/i.test(html.replace(/<[^>]+>/g, "").trim());
@@ -280,7 +252,6 @@ function NodePage() {
 						<h1>{node.label}</h1>
 						<p className="node-lede">{node.description}.</p>
 						<div className="meta-row">
-							<CopyType value={node.type} />
 							<span className="meta-chip">
 								{pkg ? `v${pkg.version}` : "Built in"}
 							</span>
@@ -325,7 +296,7 @@ function NodePage() {
 							<h2 id="how">How it works</h2>
 							{pkg && (
 								<p>
-									<b>{node.label}</b> (<code>{node.type}</code>) is{" "}
+									<b>{node.label}</b> is{" "}
 									{isTrigger(node)
 										? "a trigger node"
 										: "an action node"}{" "}
@@ -341,7 +312,7 @@ function NodePage() {
 						<section className="doc-block" aria-labelledby="role">
 							<h2 id="role">How it fits in a workflow</h2>
 							<p>
-								<b>{node.label}</b> (<code>{node.type}</code>) is a built-in{" "}
+								<b>{node.label}</b> is a built-in{" "}
 								<Link to="/nodes/topic/$topic" params={{ topic }}>
 									{topicTitle.toLowerCase()}
 								</Link>{" "}

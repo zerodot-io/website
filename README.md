@@ -33,11 +33,13 @@ The build prerenders all pages to static HTML in `dist/client`. It crawls the li
 
 ## Deploy
 
-GitHub Pages serves the site at <https://zerodot.io>. Each push to `main` runs `.github/workflows/pages.yml`, which builds the site and deploys `dist/client`.
+Cloudflare Workers serves the site at <https://zerodot.io>. Each push to `main` runs `.github/workflows/deploy.yml`, which builds the site and runs `wrangler deploy`.
 
-- `public/CNAME` holds the domain. Do not remove it.
-- The DNS for zerodot.io is in Cloudflare. The A, AAAA and `www` records point to GitHub Pages. They are DNS only (not proxied), so GitHub can make the HTTPS certificate.
-- The site is static. Server functions and server routes do not work on GitHub Pages.
+- `wrangler.jsonc` holds the Worker config. The Worker serves the files in `dist/client`.
+- `worker/index.ts` sends AI crawler requests to [DataFast bot tracking](https://datafa.st/docs/bot-traffic-tracking).
+- The paths in `run_worker_first` that start with `!` do not use the Worker.
+- The repository needs the secrets `CLOUDFLARE_API_TOKEN` (permission: Workers Scripts Write) and `CLOUDFLARE_ACCOUNT_ID`.
+- The site is static. Server functions and server routes do not work.
 
 ## Check
 

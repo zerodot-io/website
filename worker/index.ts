@@ -10,7 +10,14 @@ interface Context {
 
 export default {
 	fetch: withAICrawlerTracking<[Env, Context]>(
-		(request, env) => env.ASSETS.fetch(request),
+		(request, env) => {
+			const url = new URL(request.url);
+			if (url.hostname === "www.zerodot.io") {
+				url.hostname = "zerodot.io";
+				return Response.redirect(url.toString(), 301);
+			}
+			return env.ASSETS.fetch(request);
+		},
 		{ websiteId: "dfid_UheylDB3xyYKvzUpNXstO" },
 	),
 };

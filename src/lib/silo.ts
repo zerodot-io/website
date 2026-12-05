@@ -241,6 +241,11 @@ const DOC_SLUG_OVERRIDES: Record<string, SiloLink[]> = {
 	],
 	"build-with-ai": [
 		{
+			label: "AI & MCP overview",
+			to: "/ai",
+			note: "Agents, 13 LLM providers, pgvector RAG, and /mcp setup.",
+		},
+		{
 			label: "AI & Agent nodes",
 			to: "/nodes/topic/$topic",
 			params: { topic: "ai" },
@@ -691,6 +696,11 @@ const TOPIC_DOC_MAP: Record<string, SiloLink[]> = {
 		},
 	],
 	ai: [
+		{
+			label: "AI & MCP overview",
+			to: "/ai",
+			note: "See how AI agents, local Ollama models, and /mcp work together.",
+		},
 		{
 			label: "Build with AI & MCP",
 			to: "/docs/$slug",

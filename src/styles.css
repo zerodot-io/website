@@ -5064,3 +5064,143 @@ code.meta-chip {
     bottom: -6px;
   }
 }
+
+/* ---------- /ai page ---------- */
+
+.ai-blueprints {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ai-blueprint-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: 2px solid var(--color-gray-2);
+  border-radius: 16px;
+  background: var(--color-paper);
+}
+
+.ai-blueprint-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ai-blueprint-card h3 {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.ai-blueprint-chain {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f4f4f5;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--color-ink);
+}
+
+.ai-blueprint-card p {
+  margin: 0;
+  color: var(--body-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ai-mcp-box {
+  padding: 20px;
+  border: 2px solid var(--color-gray-2);
+  border-radius: 16px;
+  background: var(--color-paper);
+  margin-bottom: 24px;
+}
+
+.ai-mcp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ai-mcp-bar .billing {
+  margin: 0;
+}
+
+.ai-copy-btn {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.ai-mcp-note {
+  margin: 14px 0 12px;
+  color: var(--body-2);
+  font-size: 14px;
+}
+
+.ai-code {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--color-ink);
+  color: #f5f5f5;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.ai-port-card {
+  padding: 20px;
+  border: 2px solid var(--color-gray-2);
+  border-radius: 16px;
+  background: var(--color-paper);
+}
+
+.ai-port-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-port-card p {
+  margin-bottom: 12px;
+}
+
+.ai-more-link {
+  margin: 16px 0 0;
+}
+
+.ai-tradeoffs {
+  margin-top: 28px;
+}
+
+.ai-page .sub-head code,
+.ai-page .node-group > header code,
+.ai-page .compare-cta code,
+.ai-page .compare-points code,
+.ai-page .compare-split code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #f4f4f5;
+  font-size: 0.9em;
+}
+
+@media (max-width: 760px) {
+  .ai-blueprints {
+    grid-template-columns: 1fr;
+  }
+}
